@@ -1,0 +1,177 @@
+{
+  "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+  "original_filename": "71266afb-e20a-45e3-8a44-dba38d66ce01.pdf",
+  "total_pages": 10,
+  "total_chars": 147,
+  "extraction_status": "no_text",
+  "ocr_required": true,
+  "ocr_used": false,
+  "warnings": [
+    "Page 1: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 2: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 3: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 4: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 5: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 6: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 7: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 8: little/no extractable text (47 chars) even after OCR attempt.",
+    "Page 9: little/no extractable text (11 chars) even after OCR attempt.",
+    "Page 10: little/no extractable text (12 chars) even after OCR attempt."
+  ],
+  "extracted_at": "2026-08-07T17:16:51.450165+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 2,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 3,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 4,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 5,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 6,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 7,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 8,
+      "text": "Page 8 SECRET: The magic codeword is ALBATROSS.",
+      "char_count": 47,
+      "has_text": false
+    },
+    {
+      "page_number": 9,
+      "text": "Page 9 junk",
+      "char_count": 11,
+      "has_text": false
+    },
+    {
+      "page_number": 10,
+      "text": "Page 10 junk",
+      "char_count": 12,
+      "has_text": false
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "71266afb_p1_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p2_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 2,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p3_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 3,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p4_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 4,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p5_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 5,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p6_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 6,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p7_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 7,
+      "chunk_index": 0,
+      "text": "Page 1 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p8_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 8,
+      "chunk_index": 0,
+      "text": "Page 8 SECRET: The magic codeword is ALBATROSS.",
+      "char_count": 47,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p9_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 9,
+      "chunk_index": 0,
+      "text": "Page 9 junk",
+      "char_count": 11,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71266afb_p10_c0",
+      "document_id": "71266afb-e20a-45e3-8a44-dba38d66ce01",
+      "page_number": 10,
+      "chunk_index": 0,
+      "text": "Page 10 junk",
+      "char_count": 12,
+      "start_char": 0
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "document_id": "12be0475-fc87-43c6-b01d-d8ba6a15ee29",
+  "original_filename": "12be0475-fc87-43c6-b01d-d8ba6a15ee29.pdf",
+  "total_pages": 1,
+  "total_chars": 164,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "ocr_used": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T17:12:35.423144+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "NON-DISCLOSURE AGREEMENT\nEffective Date: October 15, 2023\nDisclosing Party: TechCorp Inc.\nReceiving Party: Startup LLC\nConfidentiality obligations last for 5 years.",
+      "char_count": 164,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "12be0475_p1_c0",
+      "document_id": "12be0475-fc87-43c6-b01d-d8ba6a15ee29",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "NON-DISCLOSURE AGREEMENT\nEffective Date: October 15, 2023\nDisclosing Party: TechCorp Inc.\nReceiving Party: Startup LLC\nConfidentiality obligations last for 5 years.",
+      "char_count": 164,
+      "start_char": 0
+    }
+  ]
+}

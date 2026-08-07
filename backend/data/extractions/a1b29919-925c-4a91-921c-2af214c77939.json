@@ -1,0 +1,31 @@
+{
+  "document_id": "a1b29919-925c-4a91-921c-2af214c77939",
+  "original_filename": "a1b29919-925c-4a91-921c-2af214c77939.pdf",
+  "total_pages": 1,
+  "total_chars": 120,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "ocr_used": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T17:16:06.949698+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "RENTAL AGREEMENT\nDate: 2024-01-01\nLandlord: John Smith\nTenant: Priya Sharma\nThe tenant agrees to pay Rs 25000 per month.",
+      "char_count": 120,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "a1b29919_p1_c0",
+      "document_id": "a1b29919-925c-4a91-921c-2af214c77939",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "RENTAL AGREEMENT\nDate: 2024-01-01\nLandlord: John Smith\nTenant: Priya Sharma\nThe tenant agrees to pay Rs 25000 per month.",
+      "char_count": 120,
+      "start_char": 0
+    }
+  ]
+}

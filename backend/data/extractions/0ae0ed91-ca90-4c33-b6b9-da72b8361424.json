@@ -1,0 +1,31 @@
+{
+  "document_id": "0ae0ed91-ca90-4c33-b6b9-da72b8361424",
+  "original_filename": "0ae0ed91-ca90-4c33-b6b9-da72b8361424.pdf",
+  "total_pages": 1,
+  "total_chars": 132,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "ocr_used": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T17:16:07.007420+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "EMPLOYMENT CONTRACT\nStart Date: 2024-03-01\nEmployer: Global Solutions Ltd.\nEmployee: Ramesh Kumar\nSalary is 1,200,000 INR per annum.",
+      "char_count": 132,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "0ae0ed91_p1_c0",
+      "document_id": "0ae0ed91-ca90-4c33-b6b9-da72b8361424",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "EMPLOYMENT CONTRACT\nStart Date: 2024-03-01\nEmployer: Global Solutions Ltd.\nEmployee: Ramesh Kumar\nSalary is 1,200,000 INR per annum.",
+      "char_count": 132,
+      "start_char": 0
+    }
+  ]
+}

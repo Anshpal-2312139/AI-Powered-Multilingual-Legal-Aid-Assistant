@@ -1,0 +1,23 @@
+{
+  "document_id": "fb0760e4-704e-4872-9cc9-759d440080c8",
+  "original_filename": "fb0760e4-704e-4872-9cc9-759d440080c8.pdf",
+  "total_pages": 1,
+  "total_chars": 0,
+  "extraction_status": "no_text",
+  "ocr_required": true,
+  "ocr_used": false,
+  "warnings": [
+    "Page 1: little/no extractable text (0 chars) even after OCR attempt."
+  ],
+  "extracted_at": "2026-08-07T17:12:35.631007+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "",
+      "char_count": 0,
+      "has_text": false
+    }
+  ],
+  "chunks": []
+}
