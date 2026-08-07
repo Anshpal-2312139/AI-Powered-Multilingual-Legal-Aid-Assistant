@@ -58,7 +58,9 @@ class TranslationService:
             translated_tokens = self._model.generate(
                 **inputs, 
                 forced_bos_token_id=forced_bos_token_id, 
-                max_length=1024
+                max_length=1024,
+                repetition_penalty=1.2,
+                no_repeat_ngram_size=3
             )
             return self._tokenizer.batch_decode(translated_tokens, skip_special_tokens=True)[0]
         except Exception as e:

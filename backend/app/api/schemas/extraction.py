@@ -55,6 +55,7 @@ class ExtractionResponse(BaseModel):
     full_text:         str
     extraction_status: str
     ocr_required:      bool
+    ocr_used:          bool = False
     warnings:          List[str]
     extracted_at:      str
     pages:             List[PageTextSchema]

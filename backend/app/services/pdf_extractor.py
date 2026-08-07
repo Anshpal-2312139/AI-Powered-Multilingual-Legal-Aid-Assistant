@@ -36,6 +36,7 @@ from app.config import (
     EXTRACTION_CHUNK_SIZE,
     MIN_TEXT_CHARS_PER_PAGE,
 )
+from app.services.ocr_service import extract_page_ocr
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +77,7 @@ class ExtractionResult:
     total_chars:       int
     extraction_status: str                  # success | partial | no_text | error
     ocr_required:      bool
+    ocr_used:          bool
     warnings:          List[str]
     extracted_at:      str                  # ISO 8601 UTC timestamp
     pages:             List[PageContent]
@@ -237,6 +239,7 @@ def extract_text(
             total_chars       = 0,
             extraction_status = "error",
             ocr_required      = False,
+            ocr_used          = False,
             warnings          = [],
             extracted_at      = timestamp,
             pages             = [],
@@ -246,6 +249,7 @@ def extract_text(
 
     total_pages = len(doc)
     pages_with_text = 0
+    ocr_used_any = False
 
     # ── Extract page by page ─────────────────────────────────────────────────
     for page_index in range(total_pages):
@@ -263,11 +267,24 @@ def extract_text(
         has_text = len(cleaned) >= min_chars
 
         if not has_text:
-            msg = (
-                f"Page {page_number}: little/no extractable text "
-                f"({len(cleaned)} chars) — may be scanned or image-only."
-            )
-            warnings.append(msg)
+            logger.info("Page %d: Insufficient text. Attempting OCR fallback.", page_number)
+            ocr_text = extract_page_ocr(page)
+            ocr_cleaned = _clean_text(ocr_text)
+            
+            if len(ocr_cleaned) >= min_chars:
+                cleaned = ocr_cleaned
+                has_text = True
+                ocr_used_any = True
+                pages_with_text += 1
+                msg = f"Page {page_number}: Used OCR fallback (accuracy may vary depending on document quality)."
+                warnings.append(msg)
+                logger.info(msg)
+            else:
+                msg = (
+                    f"Page {page_number}: little/no extractable text "
+                    f"({len(cleaned)} chars) even after OCR attempt."
+                )
+                warnings.append(msg)
         else:
             pages_with_text += 1
 
@@ -307,8 +324,8 @@ def extract_text(
     total_chars = sum(p.char_count for p in pages)
 
     logger.info(
-        "Extracted %s: %d pages, %d chars, %d chunks, status=%s",
-        document_id[:8], total_pages, total_chars, len(chunks), status,
+        "Extracted %s: %d pages, %d chars, %d chunks, status=%s, ocr_used=%s",
+        document_id[:8], total_pages, total_chars, len(chunks), status, ocr_used_any
     )
 
     return ExtractionResult(
@@ -318,6 +335,7 @@ def extract_text(
         total_chars       = total_chars,
         extraction_status = status,
         ocr_required      = ocr_required,
+        ocr_used          = ocr_used_any,
         warnings          = warnings,
         extracted_at      = timestamp,
         pages             = pages,

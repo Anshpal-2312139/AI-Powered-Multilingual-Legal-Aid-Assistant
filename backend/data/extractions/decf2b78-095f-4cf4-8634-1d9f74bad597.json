@@ -1,0 +1,33 @@
+{
+  "document_id": "decf2b78-095f-4cf4-8634-1d9f74bad597",
+  "original_filename": "decf2b78-095f-4cf4-8634-1d9f74bad597.pdf",
+  "total_pages": 1,
+  "total_chars": 345,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "ocr_used": true,
+  "warnings": [
+    "Page 1: Used OCR fallback (accuracy may vary depending on document quality)."
+  ],
+  "extracted_at": "2026-08-07T16:51:41.826897+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "SCANNED RENTAL AGREEMENT\n\nThis is a test document to verify the OCR fallback. Because this document was generated as a pure image, standard PDF text extraction will fail to read it.\n\nTenant: OCR Tester Landlord: The System\n\n१. The OCR system must read this text. 2. The Al must answer questions about this text. ३. The ocr used flag must be True",
+      "char_count": 345,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "decf2b78_p1_c0",
+      "document_id": "decf2b78-095f-4cf4-8634-1d9f74bad597",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "SCANNED RENTAL AGREEMENT\n\nThis is a test document to verify the OCR fallback. Because this document was generated as a pure image, standard PDF text extraction will fail to read it.\n\nTenant: OCR Tester Landlord: The System\n\n१. The OCR system must read this text. 2. The Al must answer questions about this text. ३. The ocr used flag must be True",
+      "char_count": 345,
+      "start_char": 0
+    }
+  ]
+}

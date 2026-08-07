@@ -156,6 +156,7 @@ def _to_response(result) -> ExtractionResponse:
         full_text         = result.full_text,
         extraction_status = result.extraction_status,
         ocr_required      = result.ocr_required,
+        ocr_used          = getattr(result, "ocr_used", False),
         warnings          = result.warnings,
         extracted_at      = result.extracted_at,
         error_detail      = result.error_detail,
