@@ -133,7 +133,7 @@ export async function translateAnalysis(analysisData, targetLanguage) {
   return response.json();
 }
 
-export async function askAssistant(documentId, mode, query = "") {
+export async function askAssistant(documentId, mode, query = "", language = "English") {
   const response = await fetch(`${BASE_URL}/assistant/chat`, {
     method: 'POST',
     headers: {
@@ -142,7 +142,8 @@ export async function askAssistant(documentId, mode, query = "") {
     body: JSON.stringify({
       document_id: documentId,
       mode: mode,
-      query: query
+      query: query,
+      language: language
     }),
   });
 
@@ -180,4 +181,36 @@ export const evaluateQuiz = async (documentId, answers) => {
     throw new Error('Failed to evaluate understanding check');
   }
   return response.json();
+};
+
+export const transcribeAudio = async (audioBlob) => {
+  const formData = new FormData();
+  formData.append('audio', audioBlob, 'recording.wav');
+
+  const response = await fetch(`${BASE_URL}/voice/transcribe`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to transcribe audio');
+  }
+
+  return response.json();
+};
+
+export const synthesizeAudio = async (text, language) => {
+  const response = await fetch(`${BASE_URL}/voice/synthesize`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ text, language }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to synthesize audio');
+  }
+
+  return response.blob();
 };

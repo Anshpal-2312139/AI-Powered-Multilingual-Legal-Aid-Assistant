@@ -92,6 +92,8 @@ class AssistantService:
             "If the answer is not in the context, say 'I cannot find the answer in this document.' "
             "Be concise and professional. Do not provide external legal advice."
         )
+        if request.language and request.language.lower() != "english":
+            system_prompt += f" You MUST answer the user's question in the {request.language} language using its native script/alphabet (e.g., Devanagari if Hindi)."
         
         prompt = f"DOCUMENT CONTEXT:\n{context_text}\n\nUSER QUESTION: {request.query}\n\nANSWER:"
         
@@ -110,6 +112,8 @@ class AssistantService:
         context_text = "\n\n".join([f"--- Page {c['page_num']} ---\n{c['text']}" for c in chunks])
         
         system_prompt = "You are a helpful legal AI assistant. Your task is to provide a structured guide to this document."
+        if request.language and request.language.lower() != "english":
+            system_prompt += f" You MUST generate the guide entirely in the {request.language} language using its native script/alphabet (e.g., Devanagari if Hindi)."
         
         prompt = (
             f"DOCUMENT CONTEXT:\n{context_text}\n\n"

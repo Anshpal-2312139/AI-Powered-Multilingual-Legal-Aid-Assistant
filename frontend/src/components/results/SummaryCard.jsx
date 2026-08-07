@@ -1,7 +1,8 @@
 import { FileText, ShieldCheck } from "lucide-react";
+import AudioPlayer from "../ui/AudioPlayer";
 import "./SummaryCard.css";
 
-export default function SummaryCard({ type, confidence, summary, explanation }) {
+export default function SummaryCard({ type, confidence, summary, explanation, language = "English" }) {
   const confidencePercent = Math.round(confidence * 100);
   
   return (
@@ -20,10 +21,16 @@ export default function SummaryCard({ type, confidence, summary, explanation }) 
       </div>
       
       <div className="summary-card__content">
-        <h3 className="section-title">Brief Summary</h3>
+        <h3 className="section-title">
+          Brief Summary 
+          <AudioPlayer text={summary} language={language} />
+        </h3>
         <p className="summary-text">{summary}</p>
         
-        <h3 className="section-title">Detailed Explanation (Plain English)</h3>
+        <h3 className="section-title">
+          Detailed Explanation (Plain English)
+          <AudioPlayer text={explanation} language={language} />
+        </h3>
         <p className="explanation-text">{explanation}</p>
       </div>
     </div>

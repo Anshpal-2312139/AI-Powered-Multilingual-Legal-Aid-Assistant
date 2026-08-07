@@ -5,6 +5,7 @@ class AssistantRequest(BaseModel):
     document_id: str = Field(..., description="ID of the document to chat about")
     mode: str = Field(..., description="Mode of the assistant: 'ask', 'guide', 'show'")
     query: Optional[str] = Field(None, description="The user's query for 'ask' or 'show' modes")
+    language: str = Field("English", description="The language for the response")
 
 class SourceChunk(BaseModel):
     page_num: int

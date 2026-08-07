@@ -1,0 +1,45 @@
+{
+  "document_id": "86a212f3-0b83-4c59-afa9-13f7c4da6f85",
+  "original_filename": "86a212f3-0b83-4c59-afa9-13f7c4da6f85.pdf",
+  "total_pages": 2,
+  "total_chars": 1026,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T13:16:40.194801+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "RENTAL AGREEMENT\nThis Rental Agreement (the \"Agreement\") is made and entered into on this 7th day of August, 2026, by\nLANDLORD:\nJohn Doe\n123 Main Street, Cityville\nTENANT:\nJane Smith\n456 Oak Avenue, Townsville\n1. PROPERTY:\nThe Landlord agrees to rent to the Tenant the property located at 789 Pine Road, Apartment 4B.\n2. TERM:\nThe term of this lease shall be for 12 months, commencing on September 1, 2026, and ending on Augu\n3. RENT:\nThe monthly rent shall be $1,500, payable on the 1st of each month.",
+      "char_count": 502,
+      "has_text": true
+    },
+    {
+      "page_number": 2,
+      "text": "4. SECURITY DEPOSIT:\nA security deposit of $1,500 shall be paid by the Tenant upon signing this Agreement.\n5. MAINTENANCE:\nThe Tenant agrees to keep the premises in good condition and promptly report any required repairs to t\n6. TERMINATION:\nEither party may terminate this Agreement with a 30-day written notice prior to the end of the term.\nIN WITNESS WHEREOF, the parties have executed this Agreement.\nLandlord Signature: ___________________\nDate: ______________\nTenant Signature: ___________________\nDate: ______________",
+      "char_count": 524,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "86a212f3_p1_c0",
+      "document_id": "86a212f3-0b83-4c59-afa9-13f7c4da6f85",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "RENTAL AGREEMENT\nThis Rental Agreement (the \"Agreement\") is made and entered into on this 7th day of August, 2026, by\nLANDLORD:\nJohn Doe\n123 Main Street, Cityville\nTENANT:\nJane Smith\n456 Oak Avenue, Townsville\n1. PROPERTY:\nThe Landlord agrees to rent to the Tenant the property located at 789 Pine Road, Apartment 4B.\n2. TERM:\nThe term of this lease shall be for 12 months, commencing on September 1, 2026, and ending on Augu\n3. RENT:\nThe monthly rent shall be $1,500, payable on the 1st of each month.",
+      "char_count": 502,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "86a212f3_p2_c0",
+      "document_id": "86a212f3-0b83-4c59-afa9-13f7c4da6f85",
+      "page_number": 2,
+      "chunk_index": 0,
+      "text": "4. SECURITY DEPOSIT:\nA security deposit of $1,500 shall be paid by the Tenant upon signing this Agreement.\n5. MAINTENANCE:\nThe Tenant agrees to keep the premises in good condition and promptly report any required repairs to t\n6. TERMINATION:\nEither party may terminate this Agreement with a 30-day written notice prior to the end of the term.\nIN WITNESS WHEREOF, the parties have executed this Agreement.\nLandlord Signature: ___________________\nDate: ______________\nTenant Signature: ___________________\nDate: ______________",
+      "char_count": 524,
+      "start_char": 0
+    }
+  ]
+}

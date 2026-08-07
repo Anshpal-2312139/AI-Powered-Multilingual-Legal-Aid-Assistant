@@ -37,6 +37,10 @@ export default function Dashboard({ analysis, extraction, language }) {
     setHighlightText(source.text);
   };
 
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className="dashboard-grid">
       <div className="dashboard-main">
@@ -45,6 +49,7 @@ export default function Dashboard({ analysis, extraction, language }) {
           confidence={classification_confidence}
           summary={short_summary}
           explanation={detailed_explanation}
+          language={language || 'English'}
         />
         
         <div className="dashboard-row">
@@ -108,22 +113,23 @@ export default function Dashboard({ analysis, extraction, language }) {
         </div>
         
         <div className="sidebar-content">
-          {sidebarTab === 'document' && (
+          <div style={{ display: sidebarTab === 'document' ? 'block' : 'none', height: '100%' }}>
             <DocumentViewer extraction={extraction} highlightText={highlightText} />
-          )}
-          {sidebarTab === 'assistant' && (
+          </div>
+          <div style={{ display: sidebarTab === 'assistant' ? 'block' : 'none', height: '100%' }}>
             <AssistantPanel 
               documentId={document_id} 
+              language={language || 'English'}
               onShowEvidence={handleShowEvidence} 
             />
-          )}
-          {sidebarTab === 'quiz' && (
+          </div>
+          <div style={{ display: sidebarTab === 'quiz' ? 'block' : 'none', height: '100%' }}>
             <QuizPanel 
               documentId={document_id} 
               language={language || 'English'}
               onShowEvidence={handleShowEvidence} 
             />
-          )}
+          </div>
         </div>
       </div>
     </div>

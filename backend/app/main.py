@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import documents, analysis, translation
-from app.api.endpoints import assistant, quiz
+from app.api.endpoints import assistant, quiz, voice
 
 app = FastAPI(
     title="Legal Aid Assistant API",
@@ -25,6 +25,7 @@ app.include_router(analysis.router)
 app.include_router(translation.router)
 app.include_router(assistant.router, prefix="/api")
 app.include_router(quiz.router, prefix="/api/quiz", tags=["Quiz"])
+app.include_router(voice.router, prefix="/api")
 
 @app.get("/api/health")
 def health_check():

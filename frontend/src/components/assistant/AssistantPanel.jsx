@@ -1,17 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, FileSearch, HelpCircle, Map, Loader2 } from 'lucide-react';
-import { askAssistant } from '../../services/api';
+import { Send, FileSearch, HelpCircle, Map, Loader2, Mic, Square } from 'lucide-react';
+import { askAssistant, transcribeAudio } from '../../services/api';
+import AudioPlayer from '../ui/AudioPlayer';
+import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import './AssistantPanel.css';
 
-export default function AssistantPanel({ documentId, onShowEvidence }) {
+export default function AssistantPanel({ documentId, language = "English", onShowEvidence }) {
   const [mode, setMode] = useState('ask');
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [transcriptError, setTranscriptError] = useState(null);
   const messagesEndRef = useRef(null);
 
+  const { isRecording, startRecording, stopRecording, error: micError } = useAudioRecorder();
+
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length > 0 || isLoading) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 
   useEffect(() => {
@@ -28,6 +36,14 @@ export default function AssistantPanel({ documentId, onShowEvidence }) {
     }
   };
 
+  const getGuidePromptText = (lang) => {
+    switch ((lang || "").toLowerCase()) {
+      case 'hindi': return 'इस दस्तावेज़ के लिए एक संरचित मार्गदर्शिका उत्पन्न करें।';
+      case 'tamil': return 'இந்த ஆவணத்திற்கான கட்டமைக்கப்பட்ட வழிகாட்டியை உருவாக்கவும்.';
+      default: return `Generate a structured guide for this document in ${lang || 'English'}.`;
+    }
+  };
+
   const handleSubmit = async (e, currentMode = mode, currentQuery = query) => {
     if (e) e.preventDefault();
     
@@ -37,7 +53,7 @@ export default function AssistantPanel({ documentId, onShowEvidence }) {
       id: Date.now(),
       type: 'user',
       mode: currentMode,
-      text: currentMode === 'guide' ? 'Generate a structured guide for this document.' : currentQuery
+      text: currentMode === 'guide' ? getGuidePromptText(language) : currentQuery
     };
 
     setMessages(prev => [...prev, userMessage]);
@@ -45,7 +61,7 @@ export default function AssistantPanel({ documentId, onShowEvidence }) {
     setIsLoading(true);
 
     try {
-      const response = await askAssistant(documentId, currentMode, currentMessageText(currentMode, currentQuery));
+      const response = await askAssistant(documentId, currentMode, currentMessageText(currentMode, currentQuery), language);
       
       const assistantMessage = {
         id: Date.now() + 1,
@@ -119,7 +135,14 @@ export default function AssistantPanel({ documentId, onShowEvidence }) {
               {msg.type === 'assistant' && msg.mode === 'guide' ? (
                  <div dangerouslySetInnerHTML={{ __html: renderMarkdownSimple(msg.text) }} />
               ) : (
-                 <p style={{ whiteSpace: "pre-wrap" }}>{msg.text}</p>
+                 <p style={{ whiteSpace: "pre-wrap" }}>
+                   {msg.text}
+                 </p>
+              )}
+              {msg.type === 'assistant' && (
+                <div style={{ marginTop: '8px' }}>
+                  <AudioPlayer text={msg.text} language={language} />
+                </div>
               )}
             </div>
             
@@ -151,14 +174,53 @@ export default function AssistantPanel({ documentId, onShowEvidence }) {
 
       {mode !== 'guide' && (
         <form className="assistant-input" onSubmit={(e) => handleSubmit(e)}>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={mode === 'ask' ? "Ask a question..." : "Enter a claim to verify..."}
-            disabled={isLoading}
-          />
-          <button type="submit" disabled={!query.trim() || isLoading}>
+          <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={isTranscribing ? "Transcribing audio..." : (mode === 'ask' ? "Ask a question..." : "Enter a claim to verify...")}
+              disabled={isLoading || isRecording || isTranscribing}
+            />
+            {(micError || transcriptError) && (
+              <span style={{ color: 'red', fontSize: '0.8rem', marginTop: '4px' }}>
+                {micError || transcriptError}
+              </span>
+            )}
+          </div>
+          <button 
+            type="button" 
+            className={`mic-button ${isRecording ? 'recording' : ''}`}
+            onClick={async () => {
+              if (isRecording) {
+                const audioBlob = await stopRecording();
+                if (audioBlob) {
+                  setIsTranscribing(true);
+                  setTranscriptError(null);
+                  try {
+                    const data = await transcribeAudio(audioBlob);
+                    setQuery(data.text);
+                  } catch (err) {
+                    setTranscriptError("Failed to transcribe audio.");
+                  } finally {
+                    setIsTranscribing(false);
+                  }
+                }
+              } else {
+                startRecording();
+              }
+            }}
+            disabled={isLoading || isTranscribing}
+            title={isRecording ? "Stop Recording" : "Start Voice Input"}
+            style={{
+              background: isRecording ? '#ffebee' : 'none',
+              color: isRecording ? '#f44336' : 'inherit',
+              border: isRecording ? '1px solid #ffcdd2' : 'none',
+            }}
+          >
+            {isRecording ? <Square size={18} /> : <Mic size={18} />}
+          </button>
+          <button type="submit" disabled={!query.trim() || isLoading || isRecording || isTranscribing}>
             <Send size={18} />
           </button>
         </form>

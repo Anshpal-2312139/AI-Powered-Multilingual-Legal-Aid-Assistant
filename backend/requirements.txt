@@ -21,3 +21,7 @@ pypdf                          # PDF text extraction for corpus ingestion
 # ── Phase 7: Translation ──────────────────────────────────────────────────────
 transformers
 torch
+
+# ── Phase 10: Voice Interaction ───────────────────────────────────────────────
+faster-whisper
+edge-tts
