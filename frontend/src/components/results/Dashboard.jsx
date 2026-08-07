@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { FileText, Bot, CheckSquare } from "lucide-react";
+import { FileText, Bot, CheckSquare, Briefcase } from "lucide-react";
 import SummaryCard from "./SummaryCard";
 import FactList from "./FactList";
 import RelevantLaws from "./RelevantLaws";
 import DocumentViewer from "./DocumentViewer";
 import AssistantPanel from "../assistant/AssistantPanel";
 import QuizPanel from "../quiz/QuizPanel";
+import LawyerQuestionsPanel from "../lawyer/LawyerQuestionsPanel";
 import "./Dashboard.css";
 
 export default function Dashboard({ analysis, extraction, language }) {
@@ -110,6 +111,12 @@ export default function Dashboard({ analysis, extraction, language }) {
           >
             <CheckSquare size={16} /> Check Understanding
           </button>
+          <button 
+            className={`sidebar-tab ${sidebarTab === 'lawyer' ? 'active' : ''}`}
+            onClick={() => setSidebarTab('lawyer')}
+          >
+            <Briefcase size={16} /> Ask Lawyer
+          </button>
         </div>
         
         <div className="sidebar-content">
@@ -128,6 +135,12 @@ export default function Dashboard({ analysis, extraction, language }) {
               documentId={document_id} 
               language={language || 'English'}
               onShowEvidence={handleShowEvidence} 
+            />
+          </div>
+          <div style={{ display: sidebarTab === 'lawyer' ? 'block' : 'none', height: '100%' }}>
+            <LawyerQuestionsPanel 
+              documentId={document_id} 
+              language={language || 'English'}
             />
           </div>
         </div>

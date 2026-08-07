@@ -214,3 +214,19 @@ export const synthesizeAudio = async (text, language) => {
 
   return response.blob();
 };
+
+export const generateLawyerQuestions = async (documentId, language = "English") => {
+  const response = await fetch(`${BASE_URL}/lawyer-questions/generate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ document_id: documentId, language })
+  });
+  
+  if (!response.ok) {
+    throw new Error('Failed to generate lawyer questions');
+  }
+  
+  return response.json();
+};

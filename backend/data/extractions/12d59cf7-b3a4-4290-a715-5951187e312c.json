@@ -1,0 +1,39 @@
+{
+  "document_id": "12d59cf7-b3a4-4290-a715-5951187e312c",
+  "original_filename": "12d59cf7-b3a4-4290-a715-5951187e312c.pdf",
+  "total_pages": 1,
+  "total_chars": 1029,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T16:28:18.977397+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "RENTAL AGREEMENT\nThis Rental Agreement is entered into on January 1, 2024, between:\nLandlord: John Smith (Owner)\nTenant: Priya Sharma (Tenant)\nPROPERTY: Flat 4B, Green Residency, Chennai, Tamil Nadu 600001\nTERMS AND CONDITIONS:\n1. RENT: The monthly rent is Rs. 25,000, payable on the 1st of each month.\n2. SECURITY DEPOSIT: A deposit of Rs. 75,000 is collected upfront.\n3. LEASE DURATION: This agreement is valid for 11 months from January 1, 2024.\n4. NOTICE PERIOD: Either party must give 2 months written notice before vacating.\n5. MAINTENANCE: Tenant is responsible for minor repairs under Rs. 500.\n6. SUBLETTING: Tenant may NOT sublet the property without written consent.\n7. EVICTION: Failure to pay rent for 2 consecutive months leads to eviction.\n8. DISPUTE RESOLUTION: Disputes shall be resolved under Indian Arbitration Act 1996.\nGOVERNING LAW:\nThis agreement is governed by the Indian Contract Act 1872 and\nTransfer of Property Act 1882.\nBoth parties have read and understood the terms above.\nSigned on January 1, 2024.",
+      "char_count": 1029,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "12d59cf7_p1_c0",
+      "document_id": "12d59cf7-b3a4-4290-a715-5951187e312c",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "RENTAL AGREEMENT\nThis Rental Agreement is entered into on January 1, 2024, between:\nLandlord: John Smith (Owner)\nTenant: Priya Sharma (Tenant)\nPROPERTY: Flat 4B, Green Residency, Chennai, Tamil Nadu 600001\nTERMS AND CONDITIONS:\n1. RENT: The monthly rent is Rs. 25,000, payable on the 1st of each month. 2. SECURITY DEPOSIT: A deposit of Rs. 75,000 is collected upfront. 3. LEASE DURATION: This agreement is valid for 11 months from January 1, 2024. 4. NOTICE PERIOD: Either party must give 2 months written notice before vacating. 5. MAINTENANCE: Tenant is responsible for minor repairs under Rs. 500. 6. SUBLETTING: Tenant may NOT sublet the property without written consent. 7. EVICTION: Failure to pay rent for 2 consecutive months leads to eviction. 8. DISPUTE RESOLUTION: Disputes shall be resolved under Indian Arbitration Act 1996. GOVERNING LAW:\nThis agreement is governed by the Indian Contract Act 1872 and\nTransfer of Property Act 1882.",
+      "char_count": 947,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "12d59cf7_p1_c1",
+      "document_id": "12d59cf7-b3a4-4290-a715-5951187e312c",
+      "page_number": 1,
+      "chunk_index": 1,
+      "text": "Both parties have read and understood the terms above. Signed on January 1, 2024.",
+      "char_count": 81,
+      "start_char": 947
+    }
+  ]
+}

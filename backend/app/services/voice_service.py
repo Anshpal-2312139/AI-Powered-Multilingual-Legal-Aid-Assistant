@@ -58,27 +58,46 @@ class VoiceService:
 
     async def synthesize_speech(self, text: str, language: str) -> bytes:
         """
-        Synthesizes text into speech using edge-tts.
-        Returns the raw audio bytes (mp3 format by default).
+        Synthesizes text into speech using gTTS.
+        Returns the raw audio bytes (mp3 format).
         """
-        voice = self.tts_voices.get(language, "en-US-AriaNeural")
+        # gTTS supports these language codes natively
+        lang_codes = {
+            "English": "en",
+            "Hindi": "hi",
+            "Tamil": "ta",
+            "Telugu": "te",
+            "Bengali": "bn",
+            "Marathi": "mr"
+        }
+        gtts_lang = lang_codes.get(language, "en")
         
-        # Clean markdown symbols for better speech output
+        # Clean only markdown formatting symbols - be careful NOT to strip Unicode letters
+        # The `-` must be at start/end of character class or escaped to avoid range behavior
         import re
-        clean_text = re.sub(r'[=*#~_>-]', '', text)
+        clean_text = re.sub(r'[=*#~_>`\[\]|\\]', '', text)  # remove common markdown symbols
+        clean_text = re.sub(r'-{2,}', ' ', clean_text)  # replace multi-dashes with space
         clean_text = re.sub(r'\s+', ' ', clean_text).strip()
         
-        communicate = Communicate(clean_text, voice)
-        audio_data = b""
+        import io
+        from gtts import gTTS
         
-        # edge-tts generates async streams
+        def synthesize_sync():
+            tts = gTTS(text=clean_text, lang=gtts_lang, slow=False)
+            fp = io.BytesIO()
+            tts.write_to_fp(fp)
+            return fp.getvalue()
+            
         try:
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    audio_data += chunk["data"]
+            # Run the synchronous gTTS generation in a separate thread
+            audio_data = await asyncio.to_thread(synthesize_sync)
+            
+            if not audio_data:
+                raise Exception("No audio data received from gTTS.")
+                
             return audio_data
         except Exception as e:
-            logger.error(f"Error during speech synthesis: {e}")
+            logger.error(f"Error during speech synthesis (gTTS): {e}")
             raise e
 
 voice_service = VoiceService()

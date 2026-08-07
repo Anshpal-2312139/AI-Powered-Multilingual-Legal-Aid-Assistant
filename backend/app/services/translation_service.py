@@ -143,5 +143,48 @@ class TranslationService:
 
         return translated
 
+    def translate_lawyer_questions(self, data: dict, target_lang: str) -> dict:
+        """
+        Translates LawyerQuestionsResponse JSON payload.
+        """
+        if target_lang not in self.lang_map and target_lang not in self.lang_map.values():
+            return data
+            
+        tgt_code = self.lang_map.get(target_lang, target_lang)
+        if tgt_code == "eng_Latn":
+            return data
+            
+        translated = data.copy()
+        
+        def safe_translate(val):
+            if isinstance(val, str) and val.strip():
+                return self.translate_text(val, tgt_code)
+            return val
+            
+        if "groups" in translated and isinstance(translated["groups"], list):
+            new_groups = []
+            for group in translated["groups"]:
+                if isinstance(group, dict):
+                    new_group = group.copy()
+                    new_group["topic"] = safe_translate(group.get("topic", ""))
+                    
+                    if "questions" in new_group and isinstance(new_group["questions"], list):
+                        new_qs = []
+                        for q in new_group["questions"]:
+                            if isinstance(q, dict):
+                                new_q = q.copy()
+                                new_q["question_text"] = safe_translate(q.get("question_text", ""))
+                                new_q["reason"] = safe_translate(q.get("reason", ""))
+                                new_qs.append(new_q)
+                            else:
+                                new_qs.append(q)
+                        new_group["questions"] = new_qs
+                    new_groups.append(new_group)
+                else:
+                    new_groups.append(group)
+            translated["groups"] = new_groups
+            
+        return translated
+
 # Singleton instance
 translator_service = TranslationService()
