@@ -115,24 +115,69 @@ export async function analyzeDocument(documentId) {
  * @returns {Promise<Object>} The translated DocumentAnalysisResponse structure.
  */
 export async function translateAnalysis(analysisData, targetLanguage) {
-  const res = await fetch(`${BASE_URL}/translation/translate`, {
-    method: "POST",
+  const response = await fetch(`${BASE_URL}/translation/translate`, {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json"
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({
       analysis: analysisData,
       target_language: targetLanguage
-    })
+    }),
   });
 
-  if (!res.ok) {
-    let message = "Translation failed.";
-    try {
-      const data = await res.json();
-      message = data.detail || message;
-    } catch (_) {}
-    throw new Error(message);
+  if (!response.ok) {
+    throw new Error(`Failed to translate document to ${targetLanguage}`);
   }
-  return res.json();
+
+  return response.json();
 }
+
+export async function askAssistant(documentId, mode, query = "") {
+  const response = await fetch(`${BASE_URL}/assistant/chat`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      document_id: documentId,
+      mode: mode,
+      query: query
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(errorData?.detail || `Failed to process assistant request in mode: ${mode}`);
+  }
+
+  return response.json();
+}
+
+export const generateQuiz = async (documentId, language = "English") => {
+  const response = await fetch(`${BASE_URL}/quiz/generate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ document_id: documentId, language })
+  });
+  if (!response.ok) {
+    throw new Error('Failed to generate understanding check');
+  }
+  return response.json();
+};
+
+export const evaluateQuiz = async (documentId, answers) => {
+  const response = await fetch(`${BASE_URL}/quiz/evaluate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ document_id: documentId, answers })
+  });
+  if (!response.ok) {
+    throw new Error('Failed to evaluate understanding check');
+  }
+  return response.json();
+};

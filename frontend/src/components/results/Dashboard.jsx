@@ -1,14 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
+import { FileText, Bot, CheckSquare } from "lucide-react";
 import SummaryCard from "./SummaryCard";
 import FactList from "./FactList";
 import RelevantLaws from "./RelevantLaws";
 import DocumentViewer from "./DocumentViewer";
+import AssistantPanel from "../assistant/AssistantPanel";
+import QuizPanel from "../quiz/QuizPanel";
 import "./Dashboard.css";
 
-export default function Dashboard({ analysis, extraction }) {
+export default function Dashboard({ analysis, extraction, language }) {
+  const [sidebarTab, setSidebarTab] = useState('assistant');
+  const [highlightText, setHighlightText] = useState('');
+
   if (!analysis) return null;
 
   const {
+    document_id,
     document_type,
     classification_confidence,
     short_summary,
@@ -23,6 +30,12 @@ export default function Dashboard({ analysis, extraction }) {
     difficult_terms,
     relevant_laws
   } = analysis;
+
+  const handleShowEvidence = (source) => {
+    // Switch to document viewer tab and pass down the highlight text
+    setSidebarTab('document');
+    setHighlightText(source.text);
+  };
 
   return (
     <div className="dashboard-grid">
@@ -72,8 +85,46 @@ export default function Dashboard({ analysis, extraction }) {
         )}
       </div>
 
-      <div className="dashboard-sidebar">
-        <DocumentViewer extraction={extraction} />
+      <div className="dashboard-sidebar-container">
+        <div className="sidebar-tabs">
+          <button 
+            className={`sidebar-tab ${sidebarTab === 'document' ? 'active' : ''}`}
+            onClick={() => setSidebarTab('document')}
+          >
+            <FileText size={16} /> Document
+          </button>
+          <button 
+            className={`sidebar-tab ${sidebarTab === 'assistant' ? 'active' : ''}`}
+            onClick={() => setSidebarTab('assistant')}
+          >
+            <Bot size={16} /> AI Assistant
+          </button>
+          <button 
+            className={`sidebar-tab ${sidebarTab === 'quiz' ? 'active' : ''}`}
+            onClick={() => setSidebarTab('quiz')}
+          >
+            <CheckSquare size={16} /> Check Understanding
+          </button>
+        </div>
+        
+        <div className="sidebar-content">
+          {sidebarTab === 'document' && (
+            <DocumentViewer extraction={extraction} highlightText={highlightText} />
+          )}
+          {sidebarTab === 'assistant' && (
+            <AssistantPanel 
+              documentId={document_id} 
+              onShowEvidence={handleShowEvidence} 
+            />
+          )}
+          {sidebarTab === 'quiz' && (
+            <QuizPanel 
+              documentId={document_id} 
+              language={language || 'English'}
+              onShowEvidence={handleShowEvidence} 
+            />
+          )}
+        </div>
       </div>
     </div>
   );

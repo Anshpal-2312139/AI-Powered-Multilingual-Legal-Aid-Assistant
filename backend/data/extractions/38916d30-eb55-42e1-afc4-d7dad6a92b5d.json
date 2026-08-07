@@ -1,0 +1,45 @@
+{
+  "document_id": "38916d30-eb55-42e1-afc4-d7dad6a92b5d",
+  "original_filename": "38916d30-eb55-42e1-afc4-d7dad6a92b5d.pdf",
+  "total_pages": 2,
+  "total_chars": 173,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T12:19:35.673821+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "This is page 1 of the rental agreement.\nIt has some text.",
+      "char_count": 57,
+      "has_text": true
+    },
+    {
+      "page_number": 2,
+      "text": "This is page 2 of the sample rental agreement.\nIt outlines the terms and conditions of the contract in great detail.",
+      "char_count": 116,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "38916d30_p1_c0",
+      "document_id": "38916d30-eb55-42e1-afc4-d7dad6a92b5d",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "This is page 1 of the rental agreement.\nIt has some text.",
+      "char_count": 57,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "38916d30_p2_c0",
+      "document_id": "38916d30-eb55-42e1-afc4-d7dad6a92b5d",
+      "page_number": 2,
+      "chunk_index": 0,
+      "text": "This is page 2 of the sample rental agreement.\nIt outlines the terms and conditions of the contract in great detail.",
+      "char_count": 116,
+      "start_char": 0
+    }
+  ]
+}

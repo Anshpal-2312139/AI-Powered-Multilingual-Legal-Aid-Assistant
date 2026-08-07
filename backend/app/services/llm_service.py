@@ -24,20 +24,21 @@ class LLMServiceError(Exception):
     pass
 
 
-def _call_ollama(prompt: str, system: str = "") -> str:
+def _call_ollama(prompt: str, system: str = "", require_json: bool = True) -> str:
     """Make a synchronous HTTP call to the local Ollama instance."""
     url = f"{OLLAMA_BASE_URL.rstrip('/')}/api/generate"
     payload = {
         "model": LLM_MODEL,
         "prompt": prompt,
         "system": system,
-        "format": "json",
         "stream": False,
         "options": {
-            "temperature": 0.1,  # Low temperature for strict structured extraction
+            "temperature": 0.1 if require_json else 0.7,
         }
     }
-    
+    if require_json:
+        payload["format"] = "json"
+        
     logger.debug("Calling Ollama URL: %s with model %s", url, LLM_MODEL)
     try:
         with httpx.Client(timeout=180.0) as client:

@@ -152,7 +152,7 @@ export default function Results() {
         </div>
       </header>
 
-      <Dashboard analysis={displayAnalysis} extraction={extractionData} />
+      <Dashboard analysis={displayAnalysis} extraction={extractionData} language={currentLanguage} />
     </div>
   );
 }

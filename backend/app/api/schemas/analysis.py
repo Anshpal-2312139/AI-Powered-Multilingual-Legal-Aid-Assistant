@@ -41,7 +41,7 @@ class InitialAnalysisOutput(BaseModel):
     classification_confidence: float = Field(description="Confidence score from 0.0 to 1.0 of the document_type.", ge=0.0, le=1.0)
     
     short_summary: str = Field(description="A 1-2 sentence quick summary of what the document is.")
-    detailed_explanation: str = Field(description="A simple-language, detailed explanation of the document's contents.")
+    detailed_explanation: str = Field(description="A highly detailed and comprehensive explanation of the document's contents, covering all major clauses, conditions, context, and legal implications in simple language (write at least 3-4 paragraphs to be as thorough as possible).")
     
     parties: List[FactReference] = Field(description="People or organizations involved.")
     important_dates: List[FactReference] = Field(description="Deadlines, effective dates, or historical dates.")

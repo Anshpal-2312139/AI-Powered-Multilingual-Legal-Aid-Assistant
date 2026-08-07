@@ -6,9 +6,9 @@ def test_translation_preserves_facts():
     # Arrange
     service = TranslationService()
     
-    # We mock the _load_model and _translator to return a dummy translation 
+    # We mock translate_text to return a dummy translation 
     # to avoid downloading models during unit tests.
-    service._translator = lambda text, src_lang, tgt_lang: [{"translation_text": f"TRANSLATED: {text}"}]
+    service.translate_text = lambda text, tgt_lang: f"TRANSLATED: {text}"
     
     mock_analysis = {
         "document_id": "123",
@@ -44,7 +44,7 @@ def test_translation_preserves_facts():
     
 def test_unsupported_language_fallback():
     service = TranslationService()
-    service._translator = lambda text, src_lang, tgt_lang: [{"translation_text": f"TRANSLATED: {text}"}]
+    service.translate_text = lambda text, tgt_lang: f"TRANSLATED: {text}"
     
     mock_analysis = {"short_summary": "Hello"}
     
@@ -56,7 +56,7 @@ def test_unsupported_language_fallback():
 
 def test_english_fallback():
     service = TranslationService()
-    service._translator = lambda text, src_lang, tgt_lang: [{"translation_text": f"TRANSLATED: {text}"}]
+    service.translate_text = lambda text, tgt_lang: f"TRANSLATED: {text}"
     
     mock_analysis = {"short_summary": "Hello"}
     

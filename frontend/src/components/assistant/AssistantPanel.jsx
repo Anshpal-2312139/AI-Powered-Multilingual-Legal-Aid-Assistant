@@ -1,0 +1,189 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Send, FileSearch, HelpCircle, Map, Loader2 } from 'lucide-react';
+import { askAssistant } from '../../services/api';
+import './AssistantPanel.css';
+
+export default function AssistantPanel({ documentId, onShowEvidence }) {
+  const [mode, setMode] = useState('ask');
+  const [query, setQuery] = useState('');
+  const [messages, setMessages] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isLoading]);
+
+  const handleModeChange = (newMode) => {
+    setMode(newMode);
+    setQuery('');
+    
+    // Automatically trigger 'guide' mode when selected
+    if (newMode === 'guide') {
+      handleSubmit(null, newMode, '');
+    }
+  };
+
+  const handleSubmit = async (e, currentMode = mode, currentQuery = query) => {
+    if (e) e.preventDefault();
+    
+    if (currentMode !== 'guide' && !currentQuery.trim()) return;
+
+    const userMessage = {
+      id: Date.now(),
+      type: 'user',
+      mode: currentMode,
+      text: currentMode === 'guide' ? 'Generate a structured guide for this document.' : currentQuery
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setQuery('');
+    setIsLoading(true);
+
+    try {
+      const response = await askAssistant(documentId, currentMode, currentMessageText(currentMode, currentQuery));
+      
+      const assistantMessage = {
+        id: Date.now() + 1,
+        type: 'assistant',
+        mode: currentMode,
+        text: response.answer,
+        sources: response.sources
+      };
+      
+      setMessages(prev => [...prev, assistantMessage]);
+    } catch (error) {
+      setMessages(prev => [...prev, {
+        id: Date.now() + 1,
+        type: 'error',
+        text: error.message || 'Failed to get response from assistant.'
+      }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  const currentMessageText = (currentMode, currentQuery) => {
+     return currentMode === 'guide' ? '' : currentQuery;
+  }
+
+  const handleSourceClick = (source) => {
+    if (onShowEvidence) {
+      onShowEvidence(source);
+    }
+  };
+
+  return (
+    <div className="assistant-panel">
+      <div className="assistant-header">
+        <h3>AI Assistant</h3>
+        <div className="assistant-modes">
+          <button 
+            className={`mode-btn ${mode === 'ask' ? 'active' : ''}`}
+            onClick={() => handleModeChange('ask')}
+            title="Ask Your Document"
+          >
+            <HelpCircle size={16} /> Ask
+          </button>
+          <button 
+            className={`mode-btn ${mode === 'guide' ? 'active' : ''}`}
+            onClick={() => handleModeChange('guide')}
+            title="Guide Me"
+          >
+            <Map size={16} /> Guide
+          </button>
+          <button 
+            className={`mode-btn ${mode === 'show' ? 'active' : ''}`}
+            onClick={() => handleModeChange('show')}
+            title="Show Me Where"
+          >
+            <FileSearch size={16} /> Show
+          </button>
+        </div>
+      </div>
+
+      <div className="assistant-messages">
+        {messages.length === 0 && (
+          <div className="assistant-empty">
+            <p>Select a mode above to start interacting with your document.</p>
+          </div>
+        )}
+        
+        {messages.map((msg) => (
+          <div key={msg.id} className={`message message-${msg.type}`}>
+            <div className="message-content">
+              {msg.type === 'assistant' && msg.mode === 'guide' ? (
+                 <div dangerouslySetInnerHTML={{ __html: renderMarkdownSimple(msg.text) }} />
+              ) : (
+                 <p style={{ whiteSpace: "pre-wrap" }}>{msg.text}</p>
+              )}
+            </div>
+            
+            {msg.sources && msg.sources.length > 0 && (
+              <div className="message-sources">
+                <span className="sources-label">Sources:</span>
+                {msg.sources.map((src, i) => (
+                  <button 
+                    key={i} 
+                    className="source-chip"
+                    onClick={() => handleSourceClick(src)}
+                  >
+                    Page {src.page_num}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        
+        {isLoading && (
+          <div className="message message-assistant loading">
+            <Loader2 className="spin" size={16} />
+            <span>Thinking...</span>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {mode !== 'guide' && (
+        <form className="assistant-input" onSubmit={(e) => handleSubmit(e)}>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={mode === 'ask' ? "Ask a question..." : "Enter a claim to verify..."}
+            disabled={isLoading}
+          />
+          <button type="submit" disabled={!query.trim() || isLoading}>
+            <Send size={18} />
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// Very basic markdown to HTML for the guide mode
+function renderMarkdownSimple(text) {
+  let html = text
+    .replace(/^### (.*$)/gim, '<h4>$1</h4>')
+    .replace(/^## (.*$)/gim, '<h3>$1</h3>')
+    .replace(/^# (.*$)/gim, '<h2>$1</h2>')
+    .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+    .replace(/^- (.*$)/gim, '<li>$1</li>');
+    
+  // Wrap list items in ul
+  html = html.replace(/(<li>.*<\/li>)/gis, '<ul>$1</ul>');
+  
+  // Cleanup extra uls
+  html = html.replace(/<\/ul>\s*<ul>/g, '');
+  
+  // Newlines to br
+  html = html.replace(/\n(?!<)/g, '<br/>');
+  return html;
+}
