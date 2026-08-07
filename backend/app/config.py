@@ -1,0 +1,57 @@
+"""
+Centralised application configuration.
+Values are read from environment variables with sensible defaults.
+"""
+
+import os
+from pathlib import Path
+
+# ── Directory layout ─────────────────────────────────────────────────────────
+BACKEND_DIR: Path = Path(__file__).resolve().parent.parent   # …/backend/
+DATA_DIR: Path = BACKEND_DIR / "data"
+UPLOAD_DIR: Path = DATA_DIR / "uploads"
+CHROMA_DIR: Path = DATA_DIR / "chroma"
+LEGAL_SOURCES_DIR: Path = DATA_DIR / "legal_sources"
+REGISTRY_PATH: Path = LEGAL_SOURCES_DIR / "registry.yaml"
+EXTRACTIONS_DIR: Path = DATA_DIR / "extractions"   # Phase 2: saved extraction JSON
+
+# ── Embedding model ───────────────────────────────────────────────────────────
+# Change EMBEDDING_MODEL env-var to swap models without touching code.
+# Recommended alternatives:
+#   "paraphrase-multilingual-MiniLM-L12-v2"  — better Hindi/regional support
+#   "multi-qa-MiniLM-L6-cos-v1"              — optimised for QA retrieval
+EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+
+# ── ChromaDB ──────────────────────────────────────────────────────────────────
+CHROMA_COLLECTION: str = os.getenv("CHROMA_COLLECTION", "legal_corpus")
+
+# ── Chunking ─────────────────────────────────────────────────────────────────
+# Maximum characters per chunk before a long section is further split.
+MAX_CHUNK_CHARS: int = int(os.getenv("MAX_CHUNK_CHARS", "1500"))
+# Overlap in characters when a section must be split
+CHUNK_OVERLAP_CHARS: int = int(os.getenv("CHUNK_OVERLAP_CHARS", "150"))
+
+# ── Phase 2: PDF Extraction ───────────────────────────────────────────────────
+# Pages with fewer chars than this are considered "no text" (likely scanned)
+MIN_TEXT_CHARS_PER_PAGE: int = int(os.getenv("MIN_TEXT_CHARS_PER_PAGE", "50"))
+# Max chars per document chunk (within a single page)
+EXTRACTION_CHUNK_SIZE: int = int(os.getenv("EXTRACTION_CHUNK_SIZE", "1000"))
+
+# ── Retrieval ─────────────────────────────────────────────────────────────────
+# Number of chunks returned by default per query
+DEFAULT_TOP_K: int = int(os.getenv("DEFAULT_TOP_K", "5"))
+# "chroma" uses ChromaDB HNSW index; "numpy" uses in-memory cosine fallback
+RETRIEVER_BACKEND: str = os.getenv("RETRIEVER_BACKEND", "chroma")
+
+# ── API ───────────────────────────────────────────────────────────────────────
+MAX_FILE_SIZE_BYTES: int = int(os.getenv("MAX_FILE_SIZE_BYTES", str(10 * 1024 * 1024)))
+ALLOWED_EXTENSIONS: set[str] = {".pdf"}
+ALLOWED_MIME_TYPES: set[str] = {"application/pdf"}
+
+# ── Phase 5: LLM Configuration ────────────────────────────────────────────────
+# Local Ollama instance URL (defaults to standard local port)
+OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# The LLM model to use. 'llama3.2' or 'mistral' are good standard choices.
+LLM_MODEL: str = os.getenv("LLM_MODEL", "llama3.2")
+# How many times to retry if the LLM returns invalid JSON or fails validation
+LLM_RETRY_ATTEMPTS: int = int(os.getenv("LLM_RETRY_ATTEMPTS", "2"))

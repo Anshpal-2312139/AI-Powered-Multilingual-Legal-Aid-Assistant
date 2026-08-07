@@ -1,0 +1,30 @@
+{
+  "document_id": "test_doc_123",
+  "original_filename": "test.pdf",
+  "total_pages": 1,
+  "total_chars": 100,
+  "extraction_status": "success",
+  "ocr_required": false,
+  "warnings": [],
+  "extracted_at": "2026-08-07T00:00:00Z",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "fake rental text",
+      "char_count": 100,
+      "has_text": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "c1",
+      "document_id": "test_doc_123",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "fake rental text",
+      "char_count": 100,
+      "start_char": 0
+    }
+  ]
+}

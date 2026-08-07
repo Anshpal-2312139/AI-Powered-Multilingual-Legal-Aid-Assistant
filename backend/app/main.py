@@ -1,9 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import documents, analysis
+
 app = FastAPI(
-    title="AI-Powered Multilingual Legal Aid Assistant",
-    description="Backend API for Legal Aid Assistant"
+    title="Legal Aid Assistant API",
+    description="Backend for the AI-powered legal assistant",
+    version="0.1.0",
 )
 
 # Configure CORS for frontend-backend communication
@@ -15,6 +18,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/health")
+# --- Routers ---
+app.include_router(documents.router)
+app.include_router(analysis.router)
+
+@app.get("/api/health")
 def health_check():
     return {"status": "healthy"}

@@ -1,0 +1,76 @@
+/**
+ * API service layer — centralises all fetch calls to the backend.
+ * The Vite dev server proxies /api/* → http://127.0.0.1:8000
+ */
+
+const BASE_URL = "/api";
+
+/**
+ * Upload a legal document (PDF) to the backend.
+ *
+ * @param {File} file - The file chosen by the user.
+ * @param {(pct: number) => void} onProgress - Called with 0-100 progress values.
+ * @returns {Promise<{document_id, original_filename, status, file_type}>}
+ */
+export async function uploadDocument(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.addEventListener("progress", (e) => {
+      if (e.lengthComputable) {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    });
+
+    xhr.addEventListener("load", () => {
+      if (xhr.status === 201) {
+        resolve(JSON.parse(xhr.responseText));
+      } else {
+        let message = "Upload failed.";
+        try {
+          message = JSON.parse(xhr.responseText).detail || message;
+        } catch (_) {}
+        reject(new Error(message));
+      }
+    });
+
+    xhr.addEventListener("error", () => reject(new Error("Network error during upload.")));
+    xhr.addEventListener("abort", () => reject(new Error("Upload cancelled.")));
+
+    xhr.open("POST", `${BASE_URL}/documents`);
+    xhr.send(formData);
+  });
+}
+
+/**
+ * Check that the backend is reachable.
+ * @returns {Promise<{status: string}>}
+ */
+export async function getHealth() {
+  const res = await fetch(`${BASE_URL}/health`);
+  return res.json();
+}
+
+/**
+ * Extract text from a previously uploaded PDF.
+ * 
+ * @param {string} documentId - The UUID of the uploaded document.
+ * @returns {Promise<Object>} The extraction response containing pages and full_text.
+ */
+export async function extractDocument(documentId) {
+  const res = await fetch(`${BASE_URL}/documents/${documentId}/extract`, {
+    method: "POST"
+  });
+  if (!res.ok) {
+    let message = "Extraction failed.";
+    try {
+      const data = await res.json();
+      message = data.detail || message;
+    } catch (_) {}
+    throw new Error(message);
+  }
+  return res.json();
+}

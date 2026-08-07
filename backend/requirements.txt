@@ -1,6 +1,19 @@
+# ── Core API ──────────────────────────────────────────────────────────────────
 fastapi
 uvicorn
 pydantic
-pytest
 python-multipart
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest
 httpx
+pytest-mock
+
+# ── File validation ───────────────────────────────────────────────────────────
+python-magic-bin; sys_platform == 'win32'
+
+# ── Phase 3: Legal Knowledge Base ────────────────────────────────────────────
+sentence-transformers          # Local embeddings (all-MiniLM-L6-v2 default)
+chromadb                       # Vector store with persistence
+pyyaml                         # Source registry parsing
+pypdf                          # PDF text extraction for corpus ingestion

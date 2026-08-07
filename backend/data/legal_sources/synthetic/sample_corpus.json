@@ -1,0 +1,92 @@
+{
+  "_meta": {
+    "note": "SYNTHETIC DATA — FOR PIPELINE DEVELOPMENT AND TESTING ONLY.",
+    "warning": "This corpus contains structurally representative fictional legal text. It does NOT constitute real legal provisions and must NEVER be used for legal advice.",
+    "source_id": "synthetic_dev_v1",
+    "title": "Synthetic Legal Corpus — Development & Testing Sample",
+    "authority": "Project Team (Synthetic)",
+    "jurisdiction": "India (Synthetic)",
+    "version": "v1.0 — 2024",
+    "doc_type": "synthetic"
+  },
+  "chunks": [
+    {
+      "chunk_index": 0,
+      "section": "Preamble",
+      "chapter": "",
+      "text": "[SYNTHETIC] We, the People of this Synthetic Nation, having solemnly resolved to constitute it into a Democratic Republic, and to secure to all its citizens: Justice, social, economic and political; Liberty of thought, expression, belief, faith and worship; Equality of status and of opportunity; and to promote among them all Fraternity assuring the dignity of the individual and the unity and integrity of the Nation — do hereby adopt, enact and give to ourselves this Synthetic Constitution."
+    },
+    {
+      "chunk_index": 1,
+      "section": "Article 1",
+      "chapter": "Part I — The Union and its Territory",
+      "text": "[SYNTHETIC] Article 1 — Name and territory of the Union. (1) Synthetic Nation shall be a Union of States. (2) The States and the territories thereof shall be as specified in the First Schedule. (3) The territory of Synthetic Nation shall comprise — (a) the territories of the States; (b) the Union territories specified in the First Schedule; and (c) such other territories as may be acquired."
+    },
+    {
+      "chunk_index": 2,
+      "section": "Article 14",
+      "chapter": "Part III — Fundamental Rights",
+      "text": "[SYNTHETIC] Article 14 — Equality before law. The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of Synthetic Nation. This provision guarantees both positive right to equal protection and negative right against discrimination."
+    },
+    {
+      "chunk_index": 3,
+      "section": "Article 21",
+      "chapter": "Part III — Fundamental Rights",
+      "text": "[SYNTHETIC] Article 21 — Protection of life and personal liberty. No person shall be deprived of his life or personal liberty except according to procedure established by law. The right to life includes the right to live with dignity, the right to livelihood, the right to health, the right to a clean environment, and the right to education as interpreted by synthetic jurisprudence."
+    },
+    {
+      "chunk_index": 4,
+      "section": "Section 1",
+      "chapter": "Chapter I — Preliminary",
+      "text": "[SYNTHETIC — SPC Act] Section 1. Short title, extent and commencement. (1) This Act may be called the Synthetic Penal Code, 2024. (2) It extends to the whole of Synthetic Nation. (3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint."
+    },
+    {
+      "chunk_index": 5,
+      "section": "Section 2",
+      "chapter": "Chapter I — Preliminary",
+      "text": "[SYNTHETIC — SPC Act] Section 2. Punishment of offences committed within Synthetic Nation. Every person shall be liable to punishment under this Code and not otherwise for every act or omission contrary to the provisions thereof, of which he shall be guilty within Synthetic Nation."
+    },
+    {
+      "chunk_index": 6,
+      "section": "Section 100",
+      "chapter": "Chapter IV — General Exceptions",
+      "text": "[SYNTHETIC — SPC Act] Section 100. Right of private defence of the body extends to causing death. The right of private defence of the body extends, under the restrictions mentioned in the last preceding section, to the voluntary causing of death or of any other harm to the assailant, if the offence which occasions the exercise of the right be of any of the following descriptions: (1) Such an assault as may reasonably cause the apprehension that death will otherwise be the consequence of such assault. (2) Such an assault as may reasonably cause the apprehension that grievous hurt will otherwise be the consequence of such assault."
+    },
+    {
+      "chunk_index": 7,
+      "section": "Section 3",
+      "chapter": "Chapter I — Preliminary",
+      "text": "[SYNTHETIC — RTI Act] Section 3. Right to information. Subject to the provisions of this Act, all citizens shall have the right to information. The information shall be provided within thirty days of the request, or within forty-eight hours in matters involving life or liberty of a person. Public authorities must maintain records in a manner that facilitates disclosure."
+    },
+    {
+      "chunk_index": 8,
+      "section": "Section 8",
+      "chapter": "Chapter II — Exemption from disclosure",
+      "text": "[SYNTHETIC — RTI Act] Section 8. Exemption from disclosure of information. (1) Notwithstanding anything contained in this Act, there shall be no obligation to give any citizen information: (a) information, disclosure of which would prejudicially affect the sovereignty and integrity of Synthetic Nation, the security, strategic, scientific or economic interests of the State; (b) information which has been expressly forbidden to be published by any court of law or tribunal or the disclosure of which may constitute contempt of court."
+    },
+    {
+      "chunk_index": 9,
+      "section": "Section 2",
+      "chapter": "Chapter I — Preliminary",
+      "text": "[SYNTHETIC — Consumer Protection] Section 2. Definitions. In this Act, unless the context otherwise requires — (1) 'complaint' means any allegation in writing made by a complainant that an unfair trade practice or a restrictive trade practice has been adopted by any trader or service provider; (2) 'consumer' means any person who buys any goods for a consideration which has been paid or promised or partly paid and partly promised; (3) 'defect' means any fault, imperfection or shortcoming in the quality, quantity, potency, purity or standard which is required to be maintained by or under any law for the time being in force."
+    },
+    {
+      "chunk_index": 10,
+      "section": "Article 19",
+      "chapter": "Part III — Fundamental Rights",
+      "text": "[SYNTHETIC] Article 19 — Protection of certain rights regarding freedom of speech, etc. (1) All citizens shall have the right — (a) to freedom of speech and expression; (b) to assemble peaceably and without arms; (c) to form associations or unions or co-operative societies; (d) to move freely throughout the territory of Synthetic Nation; (e) to reside and settle in any part of the territory of Synthetic Nation; (g) to practise any profession, or to carry on any occupation, trade or business. (2) Nothing in sub-clause (a) of clause (1) shall affect the operation of any existing law, or prevent the State from making any law, in so far as such law imposes reasonable restrictions on the exercise of the right conferred in the interests of the sovereignty and integrity of Synthetic Nation, the security of the State, friendly relations with foreign States, public order, decency or morality or in relation to contempt of court, defamation or incitement to an offence."
+    },
+    {
+      "chunk_index": 11,
+      "section": "Part IV — Directive Principles of State Policy",
+      "chapter": "Part IV — Directive Principles of State Policy",
+      "text": "[SYNTHETIC] Part IV — Directive Principles of State Policy. Article 36. Definition. In this Part, unless the context otherwise requires, 'the State' has the same meaning as in Part III. Article 37. Application of the principles contained in this Part. The provisions contained in this Part shall not be enforceable by any court, but the principles therein laid down are nevertheless fundamental in the governance of the country and it shall be the duty of the State to apply these principles in making laws. Article 38. State to secure a social order for the promotion of welfare of the people. (1) The State shall strive to promote the welfare of the people by securing and protecting as effectively as it may a social order in which justice, social, economic and political, shall inform all the institutions of the national life. Article 39. Certain principles of policy to be followed by the State. The State shall, in particular, direct its policy towards securing — (a) that the citizens, men and women equally, have the right to an adequate means of livelihood; (b) that the ownership and control of the material resources of the community are so distributed as best to subserve the common good."
+    },
+    {
+      "chunk_index": 12,
+      "section": "Section 415 — Cheating",
+      "chapter": "Chapter XVII — Offences Against Property",
+      "text": "[SYNTHETIC — SPC Act] Section 415. Cheating. Whoever, by deceiving any person, fraudulently or dishonestly induces the person so deceived to deliver any property to any person, or to consent that any person shall retain any property, or intentionally induces the person so deceived to do or omit to do anything which he would not do or omit if he were not so deceived, and which act or omission causes or is likely to cause damage or harm to that person in body, mind, reputation or property, is said to cheat. Section 420. Cheating and dishonestly inducing delivery of property. Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person, or to make, alter or destroy the whole or any part of a valuable security, or anything which is signed or sealed, and which is capable of being converted into a valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine."
+    }
+  ]
+}

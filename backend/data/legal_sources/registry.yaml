@@ -1,0 +1,133 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# Legal Source Registry  —  AI-Powered Multilingual Legal Aid Assistant
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# PURPOSE
+#   This file is the single authoritative list of every legal corpus source
+#   that the ingestion pipeline is allowed to process.
+#
+# STATUS VALUES
+#   ready          → file exists at `path`, safe to ingest automatically
+#   requires_download → you must obtain the file manually (see instructions)
+#   synthetic      → development/test corpus, always ingested
+#
+# HOW TO ADD A REAL SOURCE
+#   1. Download the official text (see `download_url` / `download_instructions`)
+#   2. Place the file at `path` (relative to backend/data/legal_sources/)
+#   3. Change `status` to "ready"
+#   4. Run:  python scripts/ingest_corpus.py
+# ══════════════════════════════════════════════════════════════════════════════
+
+sources:
+
+  # ─── SYNTHETIC (always available, for dev/CI) ─────────────────────────────
+
+  - source_id: synthetic_dev_v1
+    title: "Synthetic Legal Corpus — Development & Testing Sample"
+    authority: "Project Team (Synthetic)"
+    jurisdiction: "India (Synthetic)"
+    version: "v1.0 — 2024"
+    doc_type: synthetic
+    status: synthetic
+    path: synthetic/sample_corpus.json
+    chunking_strategy: pre_chunked   # already split by the JSON structure
+    notes: >
+      Structurally representative synthetic data.
+      NEVER use for actual legal advice.
+
+  # ─── REAL SOURCES — requires_download ────────────────────────────────────
+  #
+  # Obtain these files from official Government of India portals.
+  # All are public-domain Central Government publications.
+
+  - source_id: constitution_of_india_1950
+    title: "The Constitution of India"
+    authority: "Parliament of India — Ministry of Law and Justice"
+    jurisdiction: "India"
+    version: "as amended up to the Constitution (One Hundred and Sixth Amendment) Act, 2023"
+    doc_type: constitution
+    status: requires_download
+    path: raw/constitution/constitution_of_india.txt
+    chunking_strategy: constitution_articles
+    download_url: "https://legislative.dept.gov.in/sites/default/files/COI...pdf"
+    download_instructions: >
+      1. Visit https://legislative.dept.gov.in/constitution-of-india
+      2. Download the latest English PDF.
+      3. Convert to plain UTF-8 text (use pdftotext or copy-paste).
+      4. Save as backend/data/legal_sources/raw/constitution/constitution_of_india.txt
+      5. Set status to "ready" in this file.
+
+  - source_id: ipc_1860
+    title: "Indian Penal Code, 1860 (Act 45 of 1860)"
+    authority: "Parliament of India"
+    jurisdiction: "India"
+    version: "as amended"
+    doc_type: statute
+    status: requires_download
+    path: raw/ipc/ipc_1860.txt
+    chunking_strategy: numbered_sections
+    download_url: "https://indiacode.nic.in/handle/123456789/2263"
+    download_instructions: >
+      1. Visit https://indiacode.nic.in/handle/123456789/2263
+      2. Download the PDF/text of the Indian Penal Code, 1860.
+      3. Save as backend/data/legal_sources/raw/ipc/ipc_1860.txt
+
+  - source_id: bns_2023
+    title: "Bharatiya Nyaya Sanhita, 2023 (replaces IPC)"
+    authority: "Parliament of India — Ministry of Home Affairs"
+    jurisdiction: "India"
+    version: "2023"
+    doc_type: statute
+    status: requires_download
+    path: raw/bns/bns_2023.txt
+    chunking_strategy: numbered_sections
+    download_url: "https://mha.gov.in/sites/default/files/BNS_2023.pdf"
+    download_instructions: >
+      1. Visit https://mha.gov.in (search for Bharatiya Nyaya Sanhita 2023)
+      2. Download the official Gazette PDF.
+      3. Save as backend/data/legal_sources/raw/bns/bns_2023.txt
+
+  - source_id: crpc_1973
+    title: "Code of Criminal Procedure, 1973 (Act 2 of 1974)"
+    authority: "Parliament of India"
+    jurisdiction: "India"
+    version: "as amended"
+    doc_type: procedure_code
+    status: requires_download
+    path: raw/crpc/crpc_1973.txt
+    chunking_strategy: numbered_sections
+    download_url: "https://indiacode.nic.in/handle/123456789/1362"
+    download_instructions: >
+      1. Visit https://indiacode.nic.in/handle/123456789/1362
+      2. Download the CrPC PDF/text.
+      3. Save as backend/data/legal_sources/raw/crpc/crpc_1973.txt
+
+  - source_id: rti_act_2005
+    title: "Right to Information Act, 2005 (Act 22 of 2005)"
+    authority: "Parliament of India"
+    jurisdiction: "India"
+    version: "2005 (as amended 2019)"
+    doc_type: statute
+    status: requires_download
+    path: raw/rti/rti_act_2005.txt
+    chunking_strategy: numbered_sections
+    download_url: "https://cic.gov.in/sites/default/files/RTIAct.pdf"
+    download_instructions: >
+      1. Visit https://cic.gov.in/RTI-ACT (Central Information Commission)
+      2. Download the RTI Act 2005 PDF.
+      3. Save as backend/data/legal_sources/raw/rti/rti_act_2005.txt
+
+  - source_id: consumer_protection_2019
+    title: "Consumer Protection Act, 2019 (Act 35 of 2019)"
+    authority: "Parliament of India — Ministry of Consumer Affairs"
+    jurisdiction: "India"
+    version: "2019"
+    doc_type: statute
+    status: requires_download
+    path: raw/consumer/consumer_protection_2019.txt
+    chunking_strategy: numbered_sections
+    download_url: "https://consumeraffairs.nic.in/acts-and-rules/consumer-protection-act-2019"
+    download_instructions: >
+      1. Visit https://consumeraffairs.nic.in/acts-and-rules/consumer-protection-act-2019
+      2. Download the Consumer Protection Act 2019 PDF.
+      3. Save as backend/data/legal_sources/raw/consumer/consumer_protection_2019.txt

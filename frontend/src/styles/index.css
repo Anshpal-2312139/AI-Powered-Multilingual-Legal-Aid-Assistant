@@ -1,6 +1,46 @@
-body {
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --color-bg: #0d111e;
+  --color-surface: #161c2e;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-text-primary: #f7fafc;
+  --color-text-secondary: #a0aec0;
+  --color-accent: #667eea;
+  --color-accent-alt: #764ba2;
+}
+
+html, body {
   margin: 0;
   padding: 0;
-  background-color: #ffffff;
-  color: #333333;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
 }

@@ -1,0 +1,47 @@
+{
+  "document_id": "71417fd9-ed2e-482b-bdd3-8e864d8d130d",
+  "original_filename": "71417fd9-ed2e-482b-bdd3-8e864d8d130d.pdf",
+  "total_pages": 2,
+  "total_chars": 95,
+  "extraction_status": "partial",
+  "ocr_required": true,
+  "warnings": [
+    "Page 2: little/no extractable text (38 chars) — may be scanned or image-only."
+  ],
+  "extracted_at": "2026-08-07T07:32:29.043767+00:00",
+  "error_detail": null,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "This is page 1 of the rental agreement.\nIt has some text.",
+      "char_count": 57,
+      "has_text": true
+    },
+    {
+      "page_number": 2,
+      "text": "This is page 2.\nIt outlines the terms.",
+      "char_count": 38,
+      "has_text": false
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "71417fd9_p1_c0",
+      "document_id": "71417fd9-ed2e-482b-bdd3-8e864d8d130d",
+      "page_number": 1,
+      "chunk_index": 0,
+      "text": "This is page 1 of the rental agreement.\nIt has some text.",
+      "char_count": 57,
+      "start_char": 0
+    },
+    {
+      "chunk_id": "71417fd9_p2_c0",
+      "document_id": "71417fd9-ed2e-482b-bdd3-8e864d8d130d",
+      "page_number": 2,
+      "chunk_index": 0,
+      "text": "This is page 2.\nIt outlines the terms.",
+      "char_count": 38,
+      "start_char": 0
+    }
+  ]
+}

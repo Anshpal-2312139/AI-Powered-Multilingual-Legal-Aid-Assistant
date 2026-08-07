@@ -16,6 +16,8 @@ yarn-error.log*
 
 # Database & Vectors
 backend/data/chroma/
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
 *.sqlite3
 
 # IDE

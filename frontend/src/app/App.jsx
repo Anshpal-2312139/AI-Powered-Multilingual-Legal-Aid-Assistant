@@ -1,24 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Home from "./pages/Home";
+import Upload from "./pages/Upload";
+import Navbar from "../components/layout/Navbar";
 
-function App() {
-  const [health, setHealth] = useState('Checking backend health...');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then(res => res.json())
-      .then(data => setHealth(`Backend status: ${data.status}`))
-      .catch(err => setHealth('Backend status: Error connecting'));
-  }, []);
-
+export default function App() {
   return (
-    <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
-      <h1>AI-Powered Multilingual Legal Aid Assistant</h1>
-      <p>Welcome to Phase 0.</p>
-      <div style={{ marginTop: '1rem', padding: '1rem', background: '#f5f5f5', borderRadius: '4px' }}>
-        <strong>System Status:</strong> {health}
-      </div>
-    </div>
+    <BrowserRouter>
+      <Navbar />
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/upload" element={<Upload />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
   );
 }
-
-export default App;
