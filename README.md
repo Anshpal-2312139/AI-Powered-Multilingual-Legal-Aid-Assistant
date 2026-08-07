@@ -1,4 +1,4 @@
-# AI-Powered Multilingual Legal Aid Assistant
+# Nyaya Setu (Bridge to Justice)
 
 A privacy-focused multilingual legal-document understanding assistant that explains uploaded Indian legal documents, retrieves relevant legal context, highlights critical facts, supports document-grounded Q&A, voice interaction, and verifies user understanding.
 

@@ -10,7 +10,7 @@ export default function Navbar() {
       <div className="navbar__inner">
         <Link to="/" className="navbar__brand" id="navbar-brand">
           <Scale size={22} />
-          <span>LegalAid AI</span>
+          <span>Nyaya Setu</span>
         </Link>
         <div className="navbar__links">
           <Link

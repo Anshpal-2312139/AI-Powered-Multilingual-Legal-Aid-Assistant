@@ -30,7 +30,7 @@ export default function Home() {
     <div className="home">
       {/* Hero */}
       <section className="hero">
-        <div className="hero__badge">AI · Legal Aid · Multilingual</div>
+        <div className="hero__badge">AI · Nyaya Setu · Multilingual</div>
         <h1 className="hero__title">
           Understand Your
           <span className="hero__title--gradient"> Legal Documents</span>
