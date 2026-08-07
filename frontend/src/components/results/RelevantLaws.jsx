@@ -13,9 +13,18 @@ export default function RelevantLaws({ laws }) {
       
       <div className="laws-list">
         {laws.map((law, idx) => {
-          const lawParts = law.split(":");
-          const title = lawParts[0];
-          const desc = lawParts.slice(1).join(":").trim() || law;
+          let title = "";
+          let desc = "";
+
+          if (typeof law === "string") {
+            const lawParts = law.split(":");
+            title = lawParts[0];
+            desc = lawParts.slice(1).join(":").trim() || law;
+          } else {
+            // Handle the Pydantic RelevantLawExplanation object
+            title = law.legal_principle || "Relevant Law";
+            desc = law.explanation || "";
+          }
           
           return (
             <div key={idx} className="law-item">
@@ -23,7 +32,7 @@ export default function RelevantLaws({ laws }) {
                 {title}
               </div>
               <div className="law-item__desc">
-                {lawParts.length > 1 ? desc : ""}
+                {desc}
               </div>
             </div>
           );

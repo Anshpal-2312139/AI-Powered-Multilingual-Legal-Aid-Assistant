@@ -106,3 +106,33 @@ export async function analyzeDocument(documentId) {
     clearTimeout(timeoutId);
   }
 }
+
+/**
+ * Translates the generated analysis into the target language.
+ *
+ * @param {Object} analysisData - The original JSON analysis response.
+ * @param {string} targetLanguage - Language code/name (e.g., 'Hindi', 'Tamil').
+ * @returns {Promise<Object>} The translated DocumentAnalysisResponse structure.
+ */
+export async function translateAnalysis(analysisData, targetLanguage) {
+  const res = await fetch(`${BASE_URL}/translation/translate`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      analysis: analysisData,
+      target_language: targetLanguage
+    })
+  });
+
+  if (!res.ok) {
+    let message = "Translation failed.";
+    try {
+      const data = await res.json();
+      message = data.detail || message;
+    } catch (_) {}
+    throw new Error(message);
+  }
+  return res.json();
+}

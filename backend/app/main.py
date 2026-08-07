@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import documents, analysis
+from app.api import documents, analysis, translation
 
 app = FastAPI(
     title="Legal Aid Assistant API",
@@ -21,6 +21,7 @@ app.add_middleware(
 # --- Routers ---
 app.include_router(documents.router)
 app.include_router(analysis.router)
+app.include_router(translation.router)
 
 @app.get("/api/health")
 def health_check():

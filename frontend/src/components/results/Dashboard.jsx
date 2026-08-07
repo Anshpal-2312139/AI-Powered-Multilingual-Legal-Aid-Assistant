@@ -35,21 +35,21 @@ export default function Dashboard({ analysis, extraction }) {
         />
         
         <div className="dashboard-row">
-          <FactList title="Parties Involved" items={parties} icon="users" />
-          <FactList title="Important Dates" items={important_dates} icon="calendar" />
-          <FactList title="Key Amounts" items={amounts} icon="rupee" />
+          <FactList title="Parties Involved" items={parties?.map(p => p.fact || p)} icon="users" />
+          <FactList title="Important Dates" items={important_dates?.map(d => d.fact || d)} icon="calendar" />
+          <FactList title="Key Amounts" items={amounts?.map(a => a.fact || a)} icon="rupee" />
         </div>
 
         <FactList 
           title="Issues & Allegations" 
-          items={issues_or_allegations} 
+          items={issues_or_allegations?.map(i => i.fact || i)} 
           icon="alert-circle" 
           fullWidth
         />
 
         <div className="dashboard-row">
-          <FactList title="Obligations" items={obligations} icon="check-square" />
-          <FactList title="Required Actions" items={required_actions} icon="briefcase" />
+          <FactList title="Obligations" items={obligations?.map(o => o.fact || o)} icon="check-square" />
+          <FactList title="Required Actions" items={required_actions?.map(r => r.fact || r)} icon="briefcase" />
         </div>
 
         <FactList 
@@ -65,7 +65,7 @@ export default function Dashboard({ analysis, extraction }) {
         {difficult_terms && difficult_terms.length > 0 && (
           <FactList 
             title="Legal Terms Dictionary" 
-            items={difficult_terms.map(t => `${t.term}: ${t.explanation}`)} 
+            items={difficult_terms.map(t => `${t.term}: ${t.simple_explanation || t.explanation}`)} 
             icon="book"
             fullWidth
           />

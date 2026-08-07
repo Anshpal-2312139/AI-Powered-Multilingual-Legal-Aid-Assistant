@@ -1,19 +1,34 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, AlertTriangle } from "lucide-react";
-import { analyzeDocument, extractDocument } from "../../services/api";
+import { ArrowLeft, AlertTriangle, Globe } from "lucide-react";
+import { analyzeDocument, extractDocument, translateAnalysis } from "../../services/api";
 import ProcessingStepper from "../../components/layout/ProcessingStepper";
 import Dashboard from "../../components/results/Dashboard";
 import "./Results.css";
+
+const LANGUAGES = [
+  { code: "English", label: "English" },
+  { code: "Hindi", label: "हिंदी (Hindi)" },
+  { code: "Tamil", label: "தமிழ் (Tamil)" },
+  { code: "Telugu", label: "తెలుగు (Telugu)" },
+  { code: "Bengali", label: "বাংলা (Bengali)" },
+  { code: "Marathi", label: "मराठी (Marathi)" }
+];
 
 export default function Results() {
   const { id } = useParams();
   
   const [status, setStatus] = useState("loading"); // loading, error, success
   const [errorMsg, setErrorMsg] = useState("");
-  const [analysisData, setAnalysisData] = useState(null);
+  const [originalAnalysis, setOriginalAnalysis] = useState(null);
+  const [displayAnalysis, setDisplayAnalysis] = useState(null);
   const [extractionData, setExtractionData] = useState(null);
   const [currentStep, setCurrentStep] = useState(2); // 0=Upload, 1=Extract, 2=Analyze
+  
+  // Translation State
+  const [currentLanguage, setCurrentLanguage] = useState("English");
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [translationsCache, setTranslationsCache] = useState({});
 
   useEffect(() => {
     async function loadData() {
@@ -38,7 +53,9 @@ export default function Results() {
         timers.forEach(clearTimeout);
         setCurrentStep(5); // Complete
         
-        setAnalysisData(analysisRes);
+        setOriginalAnalysis(analysisRes);
+        setDisplayAnalysis(analysisRes);
+        setTranslationsCache({ English: analysisRes });
         setStatus("success");
       } catch (err) {
         console.error(err);
@@ -51,6 +68,31 @@ export default function Results() {
       loadData();
     }
   }, [id]);
+
+  const handleLanguageChange = async (e) => {
+    const newLang = e.target.value;
+    setCurrentLanguage(newLang);
+
+    if (translationsCache[newLang]) {
+      setDisplayAnalysis(translationsCache[newLang]);
+      return;
+    }
+
+    // Need to translate
+    setIsTranslating(true);
+    try {
+      const translatedData = await translateAnalysis(originalAnalysis, newLang);
+      setTranslationsCache(prev => ({ ...prev, [newLang]: translatedData }));
+      setDisplayAnalysis(translatedData);
+    } catch (err) {
+      console.error("Translation error:", err);
+      alert(`Failed to translate to ${newLang}. Showing English.`);
+      setCurrentLanguage("English");
+      setDisplayAnalysis(originalAnalysis);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   if (status === "loading") {
     return (
@@ -76,10 +118,25 @@ export default function Results() {
   return (
     <div className="results-page">
       <header className="results-header">
-        <Link to="/upload" className="back-link">
-          <ArrowLeft size={16} />
-          Upload New Document
-        </Link>
+        <div className="results-header__top">
+          <Link to="/upload" className="back-link">
+            <ArrowLeft size={16} />
+            Upload New Document
+          </Link>
+          <div className="language-selector">
+            <Globe size={16} />
+            <select 
+              value={currentLanguage} 
+              onChange={handleLanguageChange}
+              disabled={isTranslating}
+            >
+              {LANGUAGES.map(l => (
+                <option key={l.code} value={l.code}>{l.label}</option>
+              ))}
+            </select>
+            {isTranslating && <span className="translating-indicator">Translating...</span>}
+          </div>
+        </div>
         
         <div className="results-header__title">
           <h1>Document Analysis Results</h1>
@@ -95,7 +152,7 @@ export default function Results() {
         </div>
       </header>
 
-      <Dashboard analysis={analysisData} extraction={extractionData} />
+      <Dashboard analysis={displayAnalysis} extraction={extractionData} />
     </div>
   );
 }

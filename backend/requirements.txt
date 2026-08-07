@@ -17,3 +17,7 @@ sentence-transformers          # Local embeddings (all-MiniLM-L6-v2 default)
 chromadb                       # Vector store with persistence
 pyyaml                         # Source registry parsing
 pypdf                          # PDF text extraction for corpus ingestion
+
+# ── Phase 7: Translation ──────────────────────────────────────────────────────
+transformers
+torch
