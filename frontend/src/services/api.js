@@ -74,3 +74,35 @@ export async function extractDocument(documentId) {
   }
   return res.json();
 }
+
+/**
+ * Trigger LLM Analysis pipeline for an extracted document.
+ * 
+ * @param {string} documentId - The UUID of the uploaded document.
+ * @returns {Promise<Object>} The DocumentAnalysisResponse structure.
+ */
+export async function analyzeDocument(documentId) {
+  // We use an extended timeout signal here because local LLM generation takes a while.
+  const controller = new AbortController();
+  // 5 minute timeout (just a safeguard)
+  const timeoutId = setTimeout(() => controller.abort(), 300000);
+  
+  try {
+    const res = await fetch(`${BASE_URL}/documents/${documentId}/analyze`, {
+      method: "POST",
+      signal: controller.signal
+    });
+    
+    if (!res.ok) {
+      let message = "Analysis failed.";
+      try {
+        const data = await res.json();
+        message = data.detail || message;
+      } catch (_) {}
+      throw new Error(message);
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}

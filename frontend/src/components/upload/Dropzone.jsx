@@ -268,18 +268,13 @@ export default function Dropzone() {
           </button>
         )}
         
-        {status === STATUS.SUCCESS && uploadResult && !extractionResult && (
+        {status === STATUS.SUCCESS && uploadResult && (
           <button 
             className="btn btn--primary" 
-            onClick={handleExtract} 
-            disabled={isExtracting}
-            id="extract-text-btn"
+            onClick={() => window.location.href = `/results/${uploadResult.document_id}`}
+            id="analyze-doc-btn"
           >
-            {isExtracting ? (
-              <><Loader size={16} className="icon-spin" /> Extracting...</>
-            ) : (
-              <><Type size={16} /> Extract Text</>
-            )}
+            <Type size={16} /> Analyze Document
           </button>
         )}
       </div>
