@@ -32,7 +32,7 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
       LLM_MODEL: ${LLM_MODEL:-llama3.2}
-    entrypoint: ["/bin/sh", "-c", "ollama pull \"$LLM_MODEL\""]
+    entrypoint: ["/bin/sh", "-c", "ollama pull \"$$LLM_MODEL\""]
     restart: "no"
 
   backend:
