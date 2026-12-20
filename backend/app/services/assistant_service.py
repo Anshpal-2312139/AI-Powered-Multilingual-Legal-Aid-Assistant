@@ -1,8 +1,16 @@
 import re
 import logging
 from typing import Dict, Any, List
-from app.api.schemas.assistant import AssistantRequest, AssistantResponse, SourceChunk
-from app.services.llm_service import _call_ollama
+from app.api.schemas.assistant import (
+    AssistantRequest,
+    AssistantResponse,
+    SourceChunk,
+    GeneralQuestionRequest,
+    GeneralQuestionResponse,
+    LegalSourceReference,
+)
+from app.services.llm_service import _call_ollama, _call_ollama_chat
+from app.services.retrieval.factory import get_retriever
 from app.repositories import extraction_store
 
 logger = logging.getLogger(__name__)
@@ -42,6 +50,41 @@ def _simple_search(query: str, extraction, top_k: int = 3) -> List[Dict]:
         
     # Return top_k matching
     return [p for p in scored_pages if p["score"] > 0][:top_k] or scored_pages[:top_k]
+
+def _detect_query_language_rule(query: str) -> str:
+    """Build a crisp language directive so small local LLMs reply in the user's language."""
+    script_checks = [
+        (r"[\u0900-\u097F]", "the exact same language as the user using Devanagari script (Hindi or Marathi — match the user's language)"),
+        (r"[\u0B80-\u0BFF]", "Tamil using Tamil script"),
+        (r"[\u0C00-\u0C7F]", "Telugu using Telugu script"),
+        (r"[\u0980-\u09FF]", "Bengali using Bengali script"),
+        (r"[\u0A80-\u0AFF]", "Gujarati using Gujarati script"),
+        (r"[\u0A00-\u0A7F]", "Punjabi using Gurmukhi script"),
+        (r"[\u0C80-\u0CFF]", "Kannada using Kannada script"),
+        (r"[\u0D00-\u0D7F]", "Malayalam using Malayalam script"),
+        (r"[\u0600-\u06FF]", "Urdu/Arabic using the same script as the user"),
+    ]
+    for pattern, target in script_checks:
+        if re.search(pattern, query):
+            return f"You MUST respond entirely in {target}."
+
+    # Check if query contains non-ASCII letters (other languages like French, Spanish, CJK, etc.)
+    if any(ord(ch) > 127 and ch.isalpha() for ch in query):
+        return "You MUST respond entirely in the exact same language and script as the user's question."
+
+    # Latin script: distinguish simple Hinglish markers from English without priming Hindi for English queries.
+    hinglish_markers = {
+        "kya", "kaise", "kahan", "kab", "kyun", "kyunki", "mera", "meri", "mere",
+        "nahi", "nhi", "hai", "hain", "ho", "gaya", "gayi", "karein", "karna",
+        "karu", "karoon", "chahiye", "paisa", "paise", "ghar", "makaan", "malik",
+        "batao", "bataiye", "mujhe", "hum", "aap", "uska", "unki", "wala", "wali",
+    }
+    words = set(re.findall(r"[a-z]+", query.lower()))
+    if len(words & hinglish_markers) >= 2:
+        return "The user wrote in Hinglish (Hindi in Roman script). Respond clearly in simple Hinglish using Roman script."
+
+    return "Respond strictly in clear, simple English. Do NOT switch to another language."
+
 
 class AssistantService:
     def process_query(self, request: AssistantRequest) -> AssistantResponse:
@@ -135,5 +178,84 @@ class AssistantService:
             answer = "I'm sorry, I encountered an error while generating the guide."
             
         return AssistantResponse(answer=answer, sources=sources, mode="guide")
+
+    def answer_general_question(self, request: GeneralQuestionRequest) -> GeneralQuestionResponse:
+        """Answer a standalone legal problem/question in any language without requiring a document."""
+        query = request.query.strip()
+        if not query:
+            raise ValueError("Please describe your problem or question.")
+
+        logger.info("Processing general legal question (language=%s)", request.language)
+
+        # Retrieve relevant legal corpus chunks when available and sufficiently similar.
+        relevant_chunks = []
+        sources: List[LegalSourceReference] = []
+        try:
+            retriever = get_retriever()
+            if retriever.is_available():
+                results = retriever.search(query, top_k=3)
+                for r in results:
+                    if r.score >= 0.35:
+                        relevant_chunks.append(r)
+                        sources.append(
+                            LegalSourceReference(
+                                chunk_id=r.chunk_id,
+                                source_id=r.source_id,
+                                section=r.section,
+                                score=round(r.score, 3),
+                            )
+                        )
+        except Exception as e:
+            logger.warning("Legal corpus retrieval failed for general query: %s", e)
+
+        requested_lang = (request.language or "Auto").strip()
+        if requested_lang.lower() == "auto":
+            language_rule = _detect_query_language_rule(query)
+        else:
+            language_rule = (
+                f"You MUST respond entirely in {requested_lang} using its native script."
+            )
+
+        system_prompt = (
+            "You are Nyaya Setu, a helpful, empathetic Indian legal-aid AI assistant engaged in a continuous chat. "
+            "Use the conversation history to answer follow-up questions directly and concisely without repeating "
+            "previous answers unnecessarily. Organize helpful replies with brief headings or bullet points when useful. "
+            "Do not fabricate specific section numbers or court orders; if unsure about an exact law, "
+            "say so clearly. Remember this is general legal information, not a substitute for a qualified lawyer. "
+            f"{language_rule}"
+        )
+
+        # Keep recent turns bounded so local Ollama stays fast within its context window.
+        recent_history = request.history[-12:]
+        chat_messages: List[Dict[str, str]] = [
+            {"role": msg.role, "content": msg.content.strip()}
+            for msg in recent_history
+            if msg.content.strip()
+        ]
+
+        user_content = query
+        if relevant_chunks:
+            formatted = [
+                f"- [{c.source_id} | {c.section}]: {c.text}"
+                for c in relevant_chunks
+            ]
+            user_content = (
+                "RELEVANT LEGAL REFERENCE EXCERPTS (use only if directly applicable):\n"
+                + "\n".join(formatted)
+                + f"\n\nUSER MESSAGE:\n{query}"
+            )
+        chat_messages.append({"role": "user", "content": user_content})
+
+        try:
+            answer = _call_ollama_chat(chat_messages, system=system_prompt)
+        except Exception as e:
+            logger.error("LLM Error in general chat mode: %s", e)
+            raise RuntimeError("I'm sorry, I couldn't connect to the local AI model right now. Please make sure Ollama is running and try again.") from e
+
+        return GeneralQuestionResponse(
+            answer=answer.strip(),
+            language=requested_lang,
+            sources=sources,
+        )
 
 assistant_service = AssistantService()

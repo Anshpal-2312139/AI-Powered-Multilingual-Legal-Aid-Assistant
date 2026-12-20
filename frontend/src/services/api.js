@@ -155,6 +155,30 @@ export async function askAssistant(documentId, mode, query = "", language = "Eng
   return response.json();
 }
 
+/**
+ * Ask the AI legal assistant a standalone question in any language.
+ *
+ * @param {string} query - The user's problem or question.
+ * @param {string} language - Target language or "Auto" to reply in the same language.
+ * @returns {Promise<{answer: string, language: string, sources: Array}>}
+ */
+export async function askGeneralQuestion(query, language = "Auto", history = []) {
+  const response = await fetch(`${BASE_URL}/assistant/ask-general`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ query, language, history }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(errorData?.detail || 'Failed to get an answer from the AI assistant.');
+  }
+
+  return response.json();
+}
+
 export const generateQuiz = async (documentId, language = "English") => {
   const response = await fetch(`${BASE_URL}/quiz/generate`, {
     method: 'POST',

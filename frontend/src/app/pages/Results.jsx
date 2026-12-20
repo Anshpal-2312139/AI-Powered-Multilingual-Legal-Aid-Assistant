@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, AlertTriangle, Globe } from "lucide-react";
 import { analyzeDocument, extractDocument, translateAnalysis } from "../../services/api";
@@ -30,8 +30,19 @@ export default function Results() {
   const [isTranslating, setIsTranslating] = useState(false);
   const [translationsCache, setTranslationsCache] = useState({});
 
+  const lastLoadedIdRef = useRef(null);
+
   useEffect(() => {
+    if (!id || lastLoadedIdRef.current === id) {
+      return;
+    }
+    lastLoadedIdRef.current = id;
+
+    let timers = [];
+
     async function loadData() {
+      setStatus("loading");
+      setErrorMsg("");
       try {
         // Step 1: Ensure text is extracted so we can display the document viewer
         setCurrentStep(1);
@@ -42,15 +53,12 @@ export default function Results() {
         setCurrentStep(2);
         
         // Progressively update stepper based on time since it's a single HTTP call
-        const timers = [
+        timers = [
           setTimeout(() => setCurrentStep(3), 8000), // Retrieving Context
           setTimeout(() => setCurrentStep(4), 16000) // Generating Law Explanations
         ];
 
         const analysisRes = await analyzeDocument(id);
-        
-        // Cleanup timers if it returns fast
-        timers.forEach(clearTimeout);
         setCurrentStep(5); // Complete
         
         setOriginalAnalysis(analysisRes);
@@ -61,12 +69,12 @@ export default function Results() {
         console.error(err);
         setErrorMsg(err.message || "An error occurred during analysis.");
         setStatus("error");
+      } finally {
+        timers.forEach(clearTimeout);
       }
     }
     
-    if (id) {
-      loadData();
-    }
+    loadData();
   }, [id]);
 
   const handleLanguageChange = async (e) => {

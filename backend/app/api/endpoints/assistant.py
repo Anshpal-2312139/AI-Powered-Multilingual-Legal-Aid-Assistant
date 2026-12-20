@@ -1,5 +1,10 @@
 from fastapi import APIRouter, HTTPException, Depends
-from app.api.schemas.assistant import AssistantRequest, AssistantResponse
+from app.api.schemas.assistant import (
+    AssistantRequest,
+    AssistantResponse,
+    GeneralQuestionRequest,
+    GeneralQuestionResponse,
+)
 from app.services.assistant_service import assistant_service
 
 router = APIRouter(prefix="/assistant", tags=["Assistant"])
@@ -14,5 +19,20 @@ def chat_with_assistant(request: AssistantRequest):
         return response
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/ask-general", response_model=GeneralQuestionResponse)
+def ask_general_question(request: GeneralQuestionRequest):
+    """
+    Answer a standalone legal problem or question typed in any language,
+    without requiring an uploaded document.
+    """
+    try:
+        return assistant_service.answer_general_question(request)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -7,7 +7,7 @@ Enforces strict JSON structured outputs and implements a retry/repair loop.
 
 import json
 import logging
-from typing import Type, TypeVar, Any
+from typing import Type, TypeVar, Any, Optional
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -24,7 +24,12 @@ class LLMServiceError(Exception):
     pass
 
 
-def _call_ollama(prompt: str, system: str = "", require_json: bool = True) -> str:
+def _call_ollama(
+    prompt: str,
+    system: str = "",
+    require_json: bool = True,
+    json_schema: Optional[dict[str, Any]] = None,
+) -> str:
     """Make a synchronous HTTP call to the local Ollama instance."""
     url = f"{OLLAMA_BASE_URL.rstrip('/')}/api/generate"
     payload = {
@@ -37,7 +42,9 @@ def _call_ollama(prompt: str, system: str = "", require_json: bool = True) -> st
         }
     }
     if require_json:
-        payload["format"] = "json"
+        # Use native JSON Schema structured decoding when available so small
+        # local models cannot echo schema metadata or emit wrong field types.
+        payload["format"] = json_schema if json_schema is not None else "json"
         
     logger.debug("Calling Ollama URL: %s with model %s", url, LLM_MODEL)
     try:
@@ -51,6 +58,35 @@ def _call_ollama(prompt: str, system: str = "", require_json: bool = True) -> st
         raise LLMServiceError(f"Failed to communicate with local Ollama: {e}")
 
 
+def _call_ollama_chat(messages: list[dict[str, str]], system: str = "") -> str:
+    """Make a synchronous multi-turn chat request to the local Ollama /api/chat endpoint."""
+    url = f"{OLLAMA_BASE_URL.rstrip('/')}/api/chat"
+    chat_messages: list[dict[str, str]] = []
+    if system:
+        chat_messages.append({"role": "system", "content": system})
+    chat_messages.extend(messages)
+
+    payload = {
+        "model": LLM_MODEL,
+        "messages": chat_messages,
+        "stream": False,
+        "options": {
+            "temperature": 0.6,
+        },
+    }
+
+    logger.debug("Calling Ollama chat URL: %s with model %s (%d messages)", url, LLM_MODEL, len(chat_messages))
+    try:
+        with httpx.Client(timeout=180.0) as client:
+            response = client.post(url, json=payload)
+            response.raise_for_status()
+            data = response.json()
+            return data.get("message", {}).get("content", "")
+    except httpx.HTTPError as e:
+        logger.error("Ollama Chat HTTP Error: %s", e)
+        raise LLMServiceError(f"Failed to communicate with local Ollama: {e}")
+
+
 def generate_structured(
     prompt: str,
     response_model: Type[T],
@@ -60,13 +96,17 @@ def generate_structured(
     Prompt the LLM to generate structured JSON matching the provided Pydantic model.
     Implements a controlled retry loop if the LLM hallucinates or returns invalid JSON.
     """
-    schema = json.dumps(response_model.model_json_schema(), indent=2)
+    raw_schema = response_model.model_json_schema()
+    schema = json.dumps(raw_schema, indent=2)
     
     # Instruct the LLM on exactly what JSON structure is required
     full_prompt = (
         f"{prompt}\n\n"
-        f"CRITICAL INSTRUCTION: You MUST return a JSON object that strictly conforms "
-        f"to the following JSON Schema. Do not add any conversational text before or after.\n"
+        f"CRITICAL INSTRUCTION: You MUST return a JSON data object that strictly conforms "
+        f"to the following JSON Schema. Output actual values directly for every field — "
+        f"do NOT copy schema wrapper keys like 'title', 'type', 'properties', or 'description', "
+        f"and do NOT use null for non-nullable fields. Do not add any conversational text "
+        f"before or after.\n"
         f"Schema:\n{schema}"
     )
 
@@ -83,7 +123,7 @@ def generate_structured(
         else:
             current_prompt = full_prompt
 
-        raw_response = _call_ollama(current_prompt, system_prompt)
+        raw_response = _call_ollama(current_prompt, system_prompt, json_schema=raw_schema)
         
         try:
             # 1. Parse JSON

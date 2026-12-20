@@ -8,7 +8,7 @@ from app.repositories import extraction_store
 
 client = TestClient(app)
 
-def mock_call_ollama_success(prompt: str, system: str = "") -> str:
+def mock_call_ollama_success(prompt: str, system: str = "", require_json: bool = True, json_schema=None) -> str:
     """Mock the Ollama API returning valid JSON."""
     if "InitialAnalysisOutput" in prompt:
         return json.dumps({
