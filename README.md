@@ -1,101 +1,171 @@
-# Nyaya Setu (Bridge to Justice)
+# Nyaya Setu — Bridge to Justice
 
-A privacy-focused multilingual legal-document understanding assistant that explains uploaded Indian legal documents, retrieves relevant legal context, highlights critical facts, supports document-grounded Q&A, voice interaction, and verifies user understanding.
+A privacy-first multilingual legal-aid assistant that explains uploaded Indian legal documents, flags risky clauses with verbatim evidence, verifies retrieved legal context using **Iterative Retrieval Correction**, lets users hold a **continuous multilingual AI chat** right from the Home page, and includes a built-in **Legal RAG Benchmarking** dashboard.
 
-**Built for 100% offline, local-first execution.**
-
----
-
-## 🏗️ System Architecture
-The system is divided into a React frontend and a FastAPI Python backend, communicating via REST.
-- **Frontend**: React (Vite), React Router, Lucide Icons, and Vanilla CSS for a clean, responsive layout.
-- **Backend**: FastAPI
-  - **Extraction**: PyMuPDF for text, `easyocr` as a computer vision fallback for scanned PDFs.
-  - **Analysis & NLP**: Llama.cpp / Ollama running local open-weights LLMs for extraction and summarization.
-  - **Retrieval-Augmented Generation (RAG)**: `sentence-transformers` for embeddings, and `ChromaDB` for vector storage and semantic search.
-  - **Translation**: Meta's `NLLB-200` via HuggingFace `transformers`.
-  - **Voice (TTS & STT)**: `edge-tts` for voice synthesis and `faster-whisper` for speech-to-text.
-
-## 🚀 Installation & Setup
-
-### Backend Setup
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a Python virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Copy the environment file:
-   ```bash
-   cp ../.env.example .env
-   ```
-5. Ensure `Ollama` is installed locally and the LLM model (e.g. `llama3`) is pulled:
-   ```bash
-   ollama pull llama3
-   ```
-
-### Frontend Setup
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+Designed for local-first execution with **Ollama**, **ChromaDB** (with NumPy fallback), **FastAPI**, and **React (Vite)**.
 
 ---
 
-## 🏃 Run Commands (Presentation Day)
+## Key Features
 
-**Start the Backend (Terminal 1):**
+- **Editorial Multilingual UI:** Warm beige, espresso, and bronze design system across all pages (`Home`, `Upload`, `Results`, `Benchmark`), with local legal photography stored in `frontend/public/images/` (works offline).
+- **Continuous Multilingual AI Legal Chat (`/`)**:
+  - Ask any legal problem directly from the Home page in **English, Hinglish, Hindi (Devanagari), Tamil, Telugu, Bengali, Marathi**, and more — and keep asking follow-up questions in the same thread.
+  - Powered by Ollama's native `/api/chat` endpoint with deterministic script detection in `Auto` mode and IME-safe `Enter`-to-send.
+  - Keeps conversation history in memory only (cleared on **New Chat** or refresh).
+- **Document Extraction & Structured Analysis (`/upload` → `/results/:id`)**:
+  - Extracts text from PDFs via PyMuPDF (`pymupdf`) with optional `easyocr` fallback for scanned PDFs.
+  - Uses Ollama **native JSON Schema structured decoding** so small local models (like `llama3.2`) reliably output valid Pydantic schemas (`document_type`, summary, parties, dates, amounts, obligations, terms, and RAG-grounded laws).
+- **Explainable Legal Risk Analysis** *(Results Dashboard)*:
+  - Flags potentially risky, one-sided, ambiguous, or missing clauses (`High` / `Medium` / `Low`) with plain-language explanations, **exact quoted evidence**, optional page numbers, suggested checks, and a **View in Document** button to jump straight to the quote.
+- **Iterative Retrieval Correction** *(RAG Pipeline)*:
+  - Evaluates retrieved passages against a configurable relevance threshold, deduplicates and removes redundant chunks, runs at most **1 bounded corrective retry** with a refined query when evidence is weak, and honestly flags `insufficient_evidence` instead of citing unrelated passages.
+  - Works identically over both **ChromaDB** and the **NumPy** fallback retriever.
+- **Legal RAG Benchmarking (`/benchmark`)**:
+  - Compares **Baseline** retrieval vs. **Iterative Retrieval Correction** across 8 curated Indian legal queries and 2 out-of-scope negative controls (`Hit@K`, `Precision@K`, `MRR`, and `Out-of-Scope Rejection Rate`).
+  - Exposes `GET /api/benchmark/latest` and `POST /api/benchmark/run?backend=chroma|numpy&top_k=3`.
+- **Interactive Document Workspace:** Side-by-side **Document Viewer**, **AI Assistant** (`Ask`, `Guide`, `Show`), **Check Understanding Quiz**, **Questions for a Lawyer**, **NLLB-200 Translation**, and **Voice** (STT/TTS).
+
+---
+
+## System Architecture
+
+- **Frontend:** React 18 (Vite), React Router, Lucide Icons, Vanilla CSS with centralized design tokens (`frontend/src/styles/index.css`).
+- **Backend:** FastAPI (`backend/app/main.py`)
+  - **Extraction:** `pymupdf` (primary), optional `easyocr` (scanned PDF fallback)
+  - **LLM & Structured Outputs:** Local Ollama (`/api/generate` with JSON Schema `format` + `/api/chat` for multi-turn chat)
+  - **RAG & Benchmarking:** `sentence-transformers` (`all-MiniLM-L6-v2` default), `ChromaDB` + NumPy fallback, `corrective.py`, `benchmark_service.py`
+  - **Translation:** Meta `NLLB-200` via HuggingFace `transformers`
+  - **Voice:** `faster-whisper` (STT) + `edge-tts` / `gTTS` (TTS)
+
+---
+
+## Setup & Local Installation
+
+### Prerequisites
+- Python 3.11+ (tested on Python 3.13)
+- Node.js 18+ and npm
+- [Ollama](https://ollama.com/) installed locally
+
+### 1. Pull a Local LLM
+```bash
+ollama pull llama3.2
+```
+*(Recommended for 4 GB+ GPUs. `llama3` also works if you have more VRAM — set `LLM_MODEL=llama3`.)*
+
+### 2. Backend Setup
+```bash
+cd backend
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
+cp ../.env.example .env
+
+# Populate the local ChromaDB vector store (synthetic dev corpus)
+python scripts/ingest_corpus.py --reset
+```
+
+### 3. Frontend Setup
+```bash
+cd frontend
+npm ci
+```
+
+---
+
+## Running Locally
+
+**Terminal 1 — Ollama (if not already running as a service):**
+```bash
+ollama serve
+```
+
+**Terminal 2 — Backend API:**
 ```bash
 cd backend
 venv\Scripts\activate
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+API docs: `http://127.0.0.1:8000/docs` · Health check: `http://127.0.0.1:8000/api/health`
 
-**Start the Frontend Production Build (Terminal 2):**
+**Terminal 3 — Frontend Dev Server:**
 ```bash
 cd frontend
-npm run build
-npm run preview
+npm run dev
 ```
-The app will be available at `http://localhost:4173`.
+Open `http://127.0.0.1:5173/` (Vite proxies `/api/*` → `http://127.0.0.1:8000`).
 
 ---
 
-## 🧪 Testing
-The system includes a comprehensive end-to-end evaluation suite (`evaluate_system.py`) that tests all 19 features of the system including RAG, Translation, Extraction, OCR, and Chat.
+## Deployment Checklist
 
-Run it via:
+1. **Environment variables:** Configure `.env` (from `.env.example`):
+   - `OLLAMA_BASE_URL` — URL of your running Ollama instance
+   - `LLM_MODEL` — defaults to `llama3.2`
+   - `CORS_ORIGINS` — comma-separated list of allowed frontend origins (e.g. `https://nyaya-setu.example.com`)
+   - `RETRIEVAL_RELEVANCE_THRESHOLD` (`0.32`), `RETRIEVAL_MAX_CORRECTION_ATTEMPTS` (`1`)
+   - On split frontend/backend hosts, set `VITE_API_BASE_URL=https://api.example.com/api` before building the frontend.
+2. **Vector database:** Run `python scripts/ingest_corpus.py --reset` once in the backend environment before serving traffic (or mount a persistent volume at `backend/data/chroma/`).
+3. **Production frontend build:**
+   ```bash
+   cd frontend
+   npm run build
+   npm run preview   # or serve frontend/dist/ via Nginx / Caddy / static host
+   ```
+4. **Production backend command:**
+   ```bash
+   cd backend
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+5. **Pre-deploy verification:**
+   ```bash
+   pytest backend/tests
+   npm --prefix frontend run build
+   ```
+
+---
+
+## Latest Measured Legal RAG Benchmark
+
+Dataset: `backend/data/benchmarks/legal_rag_benchmark.json` (8 in-scope queries + 2 out-of-scope negative controls, `backend=chroma`, `top_k=3`, `threshold=0.32`):
+
+| Metric | Baseline | Iterative Retrieval Correction |
+|---|---:|---:|
+| **Hit@3** | 100.0% | **100.0%** |
+| **Precision@3** | 41.7% | **66.7%** |
+| **MRR** | 1.00 | **1.00** |
+| **Out-of-Scope Rejection Rate** | 0.0% | **100.0%** |
+| **Avg Returned Passages** | 3.0 | **1.7** |
+
+Re-run anytime from `/benchmark` or via `POST /api/benchmark/run`.
+
+---
+
+## Legal Corpus Ingestion
+
+To add real Indian statutes (Constitution, IPC, BNS, CrPC, RTI Act, Consumer Protection Act), place the source files referenced in `backend/data/legal_sources/registry.yaml`, mark them ready, and re-run:
 ```bash
-python evaluate_system.py
+cd backend
+python scripts/ingest_corpus.py --reset
 ```
-*Note: This will generate synthetic documents and heavily utilize your CPU to process them.*
 
 ---
 
-## ⚖️ Legal Corpus Ingestion
-To ingest new laws or legal contexts into the ChromaDB vector database:
-1. Place the legal markdown or text files in `backend/data/corpus/`.
-2. The RAG pipeline will automatically chunk and embed the files using `sentence-transformers` upon initialization.
+## Known Limitations
+
+- **Default corpus is synthetic:** Real statutory files in `registry.yaml` are marked `requires_download`, so out-of-the-box ChromaDB contains 13 synthetic development chunks.
+- **TTS & OCR notes:** `gTTS` requires internet access (unlike Ollama/ChromaDB/NLLB-200); `easyocr` is optional and not included in `requirements.txt` by default to keep installs lighter.
+- **Small local LLM trade-offs:** `llama3.2` (3B) is fast on 4 GB GPUs, though switching mid-conversation languages in `Auto` mode can retain prior-turn language momentum unless a specific language is selected in the dropdown.
+- **Disclaimer:** Nyaya Setu provides general legal information for educational and assistance purposes only and is not a substitute for qualified legal counsel.
 
 ---
 
-## ⚠️ Known Limitations
-- **OCR Accuracy**: 100 dpi scans or very complex tables might reduce OCR accuracy for the free `easyocr` model.
-- **Translation Speed**: NLLB-200 translation runs on CPU and takes about 2-3 seconds per large paragraph.
-- **Retrieval Completeness**: Simple keyword embedding mapping occasionally drops very nuanced phrasing (could be improved by swapping out `all-MiniLM-L6-v2` for a larger model).
-- **Disclaimer**: This tool is for educational/demo purposes and does not replace qualified legal counsel.
+## Credits
 
----
-*Developed as part of a 4th-year B.Tech Major Project.*
+Local editorial photographs in `frontend/public/images/` were sourced from Wikimedia Commons (Supreme Court of India dome, classical Justitia statue, library ceiling fresco, and legal gavel photographs) for offline-ready display.
+
+*Developed as a B.Tech Major Project.*

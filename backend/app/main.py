@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,16 +6,22 @@ from app.api import documents, analysis, translation
 from app.api.endpoints import assistant, quiz, voice, lawyer, benchmark
 
 app = FastAPI(
-    title="Legal Aid Assistant API",
-    description="Backend for the AI-powered legal assistant",
-    version="0.1.0",
+    title="Nyaya Setu — Legal Aid Assistant API",
+    description="Backend for the privacy-first multilingual AI legal aid assistant",
+    version="0.2.0",
 )
 
-# Configure CORS for frontend-backend communication
+# Configure CORS from env (comma-separated) with sensible local dev defaults.
+_raw_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+)
+_allow_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # For development. In production, restrict to frontend URL
-    allow_credentials=True,
+    allow_origins=_allow_origins,
+    allow_credentials="*" not in _allow_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

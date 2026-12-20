@@ -36,6 +36,20 @@ def mock_call_ollama_success(prompt: str, system: str = "", require_json: bool =
                 }
             ]
         })
+    elif "RiskAnalysisOutput" in prompt:
+        return json.dumps({
+            "risk_flags": [
+                {
+                    "clause_title": "Monthly Rent Obligation",
+                    "severity": "low",
+                    "category": "Payment",
+                    "explanation": "Tenant must pay rent on the 1st of every month.",
+                    "evidence_quote": "monthly rent shall be $1,500",
+                    "page_number": 1,
+                    "recommended_action": "Confirm grace period for late payment."
+                }
+            ]
+        })
     return "{}"
 
 
@@ -50,6 +64,7 @@ def test_document_analysis_pipeline(mock_ollama, mock_get_retriever):
         total_chars=100,
         extraction_status="success",
         ocr_required=False,
+        ocr_used=False,
         original_filename="test.pdf",
         warnings=[],
         extracted_at="2026-08-07T00:00:00Z",
@@ -60,12 +75,22 @@ def test_document_analysis_pipeline(mock_ollama, mock_get_retriever):
 
     # 2. Setup mock RAG
     mock_retriever = MagicMock()
+    mock_retriever.is_available.return_value = True
     
     class MockResult:
         def __init__(self, chunk_id, text, source_id):
             self.chunk_id = chunk_id
             self.text = text
             self.source_id = source_id
+            self.section = "Section 108"
+            self.chapter = "Leases"
+            self.authority = "Parliament of India"
+            self.jurisdiction = "India"
+            self.version = "v1"
+            self.doc_type = "statute"
+            self.score = 0.85
+            self.retriever = "mock"
+            self.rank = 1
             
     mock_retriever.search.return_value = [
         MockResult("test_chunk_1", "The tenant must pay rent.", "Transfer of Property Act")
@@ -86,3 +111,6 @@ def test_document_analysis_pipeline(mock_ollama, mock_get_retriever):
     assert data["relevant_laws"][0]["legal_principle"] == "Tenant's obligation to pay rent."
     assert "test_chunk_1" in data["relevant_laws"][0]["source_chunk_ids"]
     assert data["insufficient_evidence"] is False
+    assert data["overall_risk_level"] == "low"
+    assert len(data["risk_analysis"]) == 1
+    assert data["retrieval_attempts"] >= 1

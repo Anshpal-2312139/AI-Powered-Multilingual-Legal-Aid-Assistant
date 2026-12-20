@@ -6,6 +6,15 @@ Values are read from environment variables with sensible defaults.
 import os
 from pathlib import Path
 
+# Load .env if present (safe no-op if python-dotenv is unavailable)
+try:
+    from dotenv import load_dotenv
+    _cfg_backend_dir = Path(__file__).resolve().parent.parent
+    load_dotenv(_cfg_backend_dir / ".env")
+    load_dotenv(_cfg_backend_dir.parent / ".env")
+except ImportError:
+    pass
+
 # ── Directory layout ─────────────────────────────────────────────────────────
 BACKEND_DIR: Path = Path(__file__).resolve().parent.parent   # …/backend/
 DATA_DIR: Path = BACKEND_DIR / "data"

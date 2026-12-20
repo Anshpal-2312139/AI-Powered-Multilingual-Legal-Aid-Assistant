@@ -3,14 +3,17 @@ fastapi
 uvicorn
 pydantic
 python-multipart
+python-dotenv
 
 # ── Testing ───────────────────────────────────────────────────────────────────
 pytest
 httpx
 pytest-mock
 
-# ── File validation ───────────────────────────────────────────────────────────
+# ── File validation & PDF extraction ──────────────────────────────────────────
 python-magic-bin; sys_platform == 'win32'
+pymupdf                        # Primary PDF text extraction (fitz)
+numpy                          # Vector fallback & OCR image handling
 
 # ── Phase 3: Legal Knowledge Base ────────────────────────────────────────────
 sentence-transformers          # Local embeddings (all-MiniLM-L6-v2 default)
@@ -25,3 +28,4 @@ torch
 # ── Phase 10: Voice Interaction ───────────────────────────────────────────────
 faster-whisper
 edge-tts
+gTTS
