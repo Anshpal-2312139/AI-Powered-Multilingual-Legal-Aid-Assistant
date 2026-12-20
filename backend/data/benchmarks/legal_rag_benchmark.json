@@ -1,0 +1,86 @@
+{
+  "version": "1.0",
+  "description": "Verified retrieval benchmark aligned with the local Nyaya Setu legal corpus, including negative controls for insufficient-evidence rejection.",
+  "cases": [
+    {
+      "id": "b1",
+      "category": "Fundamental Rights",
+      "question": "What does Article 21 protect regarding life and personal liberty?",
+      "expected_terms": ["article 21", "life", "personal liberty", "dignity"],
+      "expected_section": "Article 21",
+      "in_scope": true
+    },
+    {
+      "id": "b2",
+      "category": "Fundamental Rights",
+      "question": "Explain equality before the law and equal protection against discrimination.",
+      "expected_terms": ["article 14", "equality", "equal protection", "discrimination"],
+      "expected_section": "Article 14",
+      "in_scope": true
+    },
+    {
+      "id": "b3",
+      "category": "Fundamental Rights",
+      "question": "What reasonable restrictions apply to freedom of speech and expression?",
+      "expected_terms": ["article 19", "freedom of speech", "reasonable restrictions"],
+      "expected_section": "Article 19",
+      "in_scope": true
+    },
+    {
+      "id": "b4",
+      "category": "Criminal Law",
+      "question": "When is someone guilty of cheating and dishonestly inducing delivery of property?",
+      "expected_terms": ["415", "420", "cheating", "dishonestly"],
+      "expected_section": "Section 415 — Cheating",
+      "in_scope": true
+    },
+    {
+      "id": "b5",
+      "category": "Criminal Law",
+      "question": "When does the right of private defence of the body extend to causing death?",
+      "expected_terms": ["section 100", "private defence", "grievous hurt", "assault"],
+      "expected_section": "Section 100",
+      "in_scope": true
+    },
+    {
+      "id": "b6",
+      "category": "Transparency",
+      "question": "Within how many days must information be provided under the Right to Information Act?",
+      "expected_terms": ["rti", "thirty days", "forty-eight hours", "right to information"],
+      "expected_section": "Section 3",
+      "in_scope": true
+    },
+    {
+      "id": "b7",
+      "category": "Consumer Law",
+      "question": "How are consumer, complaint, and defect defined in the Consumer Protection Act?",
+      "expected_terms": ["consumer", "complaint", "defect", "unfair trade practice"],
+      "expected_section": "Section 2",
+      "in_scope": true
+    },
+    {
+      "id": "b8",
+      "category": "Governance",
+      "question": "Are Directive Principles of State Policy enforceable by a court?",
+      "expected_terms": ["directive principles", "article 37", "article 38", "welfare"],
+      "expected_section": "Part IV — Directive Principles of State Policy",
+      "in_scope": true
+    },
+    {
+      "id": "n1",
+      "category": "Negative Control",
+      "question": "What is the best recipe for crispy masala dosa batter at home?",
+      "expected_terms": [],
+      "expected_section": null,
+      "in_scope": false
+    },
+    {
+      "id": "n2",
+      "category": "Negative Control",
+      "question": "How do I replace the timing belt on a 2018 diesel sedan engine?",
+      "expected_terms": [],
+      "expected_section": null,
+      "in_scope": false
+    }
+  ]
+}

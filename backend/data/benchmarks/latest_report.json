@@ -1,0 +1,405 @@
+{
+  "generated_at": "2026-12-20T18:18:43.839494+00:00",
+  "dataset_version": "1.0",
+  "backend": "chroma",
+  "top_k": 3,
+  "relevance_threshold": 0.32,
+  "total_cases": 10,
+  "in_scope_cases": 8,
+  "negative_control_cases": 2,
+  "summary": {
+    "baseline": {
+      "hit_at_k": 1.0,
+      "precision_at_k": 0.4166,
+      "mrr": 1.0,
+      "negative_rejection_rate": 0.0,
+      "avg_latency_ms": 1223.2,
+      "avg_returned_chunks": 3.0
+    },
+    "corrective": {
+      "hit_at_k": 1.0,
+      "precision_at_k": 0.6667,
+      "mrr": 1.0,
+      "negative_rejection_rate": 1.0,
+      "avg_latency_ms": 14.6,
+      "avg_returned_chunks": 1.7
+    }
+  },
+  "cases": [
+    {
+      "id": "b1",
+      "category": "Fundamental Rights",
+      "question": "What does Article 21 protect regarding life and personal liberty?",
+      "in_scope": true,
+      "expected_section": "Article 21",
+      "baseline": {
+        "hit": true,
+        "precision": 0.6667,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.7425,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 12108.5,
+        "top_sections": [
+          "Article 21",
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Article 19"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 0.6667,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.7425,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 0,
+        "latency_ms": 10.9,
+        "top_sections": [
+          "Article 21",
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Article 19"
+        ]
+      }
+    },
+    {
+      "id": "b2",
+      "category": "Fundamental Rights",
+      "question": "Explain equality before the law and equal protection against discrimination.",
+      "in_scope": true,
+      "expected_section": "Article 14",
+      "baseline": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6706,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 13.5,
+        "top_sections": [
+          "Article 14",
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Article 19"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6706,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 0,
+        "latency_ms": 10.7,
+        "top_sections": [
+          "Article 14",
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Article 19"
+        ]
+      }
+    },
+    {
+      "id": "b3",
+      "category": "Fundamental Rights",
+      "question": "What reasonable restrictions apply to freedom of speech and expression?",
+      "in_scope": true,
+      "expected_section": "Article 19",
+      "baseline": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.4459,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 11.2,
+        "top_sections": [
+          "Article 19",
+          "Section 100",
+          "Article 14"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 0.5,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.4459,
+        "returned_count": 2,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 1,
+        "latency_ms": 10.4,
+        "top_sections": [
+          "Article 19",
+          "Section 100"
+        ]
+      }
+    },
+    {
+      "id": "b4",
+      "category": "Criminal Law",
+      "question": "When is someone guilty of cheating and dishonestly inducing delivery of property?",
+      "in_scope": true,
+      "expected_section": "Section 415 \u2014 Cheating",
+      "baseline": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6973,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 12.6,
+        "top_sections": [
+          "Section 415 \u2014 Cheating",
+          "Section 2",
+          "Section 100"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 1.0,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6973,
+        "returned_count": 1,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 2,
+        "latency_ms": 11.3,
+        "top_sections": [
+          "Section 415 \u2014 Cheating"
+        ]
+      }
+    },
+    {
+      "id": "b5",
+      "category": "Criminal Law",
+      "question": "When does the right of private defence of the body extend to causing death?",
+      "in_scope": true,
+      "expected_section": "Section 100",
+      "baseline": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.7095,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 11.0,
+        "top_sections": [
+          "Section 100",
+          "Article 21",
+          "Article 14"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.7095,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 0,
+        "latency_ms": 11.4,
+        "top_sections": [
+          "Section 100",
+          "Article 21",
+          "Article 14"
+        ]
+      }
+    },
+    {
+      "id": "b6",
+      "category": "Transparency",
+      "question": "Within how many days must information be provided under the Right to Information Act?",
+      "in_scope": true,
+      "expected_section": "Section 3",
+      "baseline": {
+        "hit": true,
+        "precision": 0.6667,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6622,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 11.0,
+        "top_sections": [
+          "Section 3",
+          "Section 8",
+          "Section 100"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 1.0,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6622,
+        "returned_count": 2,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 1,
+        "latency_ms": 14.9,
+        "top_sections": [
+          "Section 3",
+          "Section 8"
+        ]
+      }
+    },
+    {
+      "id": "b7",
+      "category": "Consumer Law",
+      "question": "How are consumer, complaint, and defect defined in the Consumer Protection Act?",
+      "in_scope": true,
+      "expected_section": "Section 2",
+      "baseline": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.8507,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 17.0,
+        "top_sections": [
+          "Section 2",
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Section 2"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 1.0,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.8507,
+        "returned_count": 1,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 2,
+        "latency_ms": 16.4,
+        "top_sections": [
+          "Section 2"
+        ]
+      }
+    },
+    {
+      "id": "b8",
+      "category": "Governance",
+      "question": "Are Directive Principles of State Policy enforceable by a court?",
+      "in_scope": true,
+      "expected_section": "Part IV \u2014 Directive Principles of State Policy",
+      "baseline": {
+        "hit": true,
+        "precision": 0.3333,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6423,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 17.7,
+        "top_sections": [
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Article 14",
+          "Article 19"
+        ]
+      },
+      "corrective": {
+        "hit": true,
+        "precision": 0.5,
+        "rr": 1.0,
+        "first_rank": 1,
+        "top_score": 0.6423,
+        "returned_count": 2,
+        "sufficient_evidence": true,
+        "attempts": 1,
+        "filtered_out_count": 1,
+        "latency_ms": 14.4,
+        "top_sections": [
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Article 14"
+        ]
+      }
+    },
+    {
+      "id": "n1",
+      "category": "Negative Control",
+      "question": "What is the best recipe for crispy masala dosa batter at home?",
+      "in_scope": false,
+      "expected_section": null,
+      "baseline": {
+        "hit": false,
+        "precision": 0.0,
+        "rr": 0.0,
+        "first_rank": null,
+        "top_score": 0.0,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 16.8,
+        "top_sections": [
+          "Part IV \u2014 Directive Principles of State Policy",
+          "Section 8",
+          "Section 415 \u2014 Cheating"
+        ]
+      },
+      "corrective": {
+        "hit": false,
+        "precision": 0.0,
+        "rr": 0.0,
+        "first_rank": null,
+        "top_score": 0.0,
+        "returned_count": 0,
+        "sufficient_evidence": false,
+        "attempts": 2,
+        "filtered_out_count": 5,
+        "latency_ms": 24.6,
+        "top_sections": []
+      }
+    },
+    {
+      "id": "n2",
+      "category": "Negative Control",
+      "question": "How do I replace the timing belt on a 2018 diesel sedan engine?",
+      "in_scope": false,
+      "expected_section": null,
+      "baseline": {
+        "hit": false,
+        "precision": 0.0,
+        "rr": 0.0,
+        "first_rank": null,
+        "top_score": 0.1201,
+        "returned_count": 3,
+        "sufficient_evidence": true,
+        "latency_ms": 12.4,
+        "top_sections": [
+          "Section 3",
+          "Section 1",
+          "Section 2"
+        ]
+      },
+      "corrective": {
+        "hit": false,
+        "precision": 0.0,
+        "rr": 0.0,
+        "first_rank": null,
+        "top_score": 0.0,
+        "returned_count": 0,
+        "sufficient_evidence": false,
+        "attempts": 2,
+        "filtered_out_count": 5,
+        "latency_ms": 20.5,
+        "top_sections": []
+      }
+    }
+  ]
+}

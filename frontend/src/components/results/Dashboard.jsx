@@ -3,6 +3,7 @@ import { FileText, Bot, CheckSquare, Briefcase } from "lucide-react";
 import SummaryCard from "./SummaryCard";
 import FactList from "./FactList";
 import RelevantLaws from "./RelevantLaws";
+import RiskAnalysisCard from "./RiskAnalysisCard";
 import DocumentViewer from "./DocumentViewer";
 import AssistantPanel from "../assistant/AssistantPanel";
 import QuizPanel from "../quiz/QuizPanel";
@@ -29,7 +30,11 @@ export default function Dashboard({ analysis, extraction, language }) {
     required_actions,
     attention_points,
     difficult_terms,
-    relevant_laws
+    relevant_laws,
+    risk_analysis,
+    overall_risk_level,
+    retrieval_attempts,
+    filtered_out_chunks
   } = analysis;
 
   const handleShowEvidence = (source) => {
@@ -51,6 +56,14 @@ export default function Dashboard({ analysis, extraction, language }) {
           summary={short_summary}
           explanation={detailed_explanation}
           language={language || 'English'}
+        />
+
+        <RiskAnalysisCard
+          risks={risk_analysis || []}
+          overallRiskLevel={overall_risk_level || "none"}
+          retrievalAttempts={retrieval_attempts || 0}
+          filteredOutChunks={filtered_out_chunks || 0}
+          onShowEvidence={handleShowEvidence}
         />
         
         <div className="dashboard-row">

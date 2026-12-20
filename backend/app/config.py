@@ -43,6 +43,16 @@ DEFAULT_TOP_K: int = int(os.getenv("DEFAULT_TOP_K", "5"))
 # "chroma" uses ChromaDB HNSW index; "numpy" uses in-memory cosine fallback
 RETRIEVER_BACKEND: str = os.getenv("RETRIEVER_BACKEND", "chroma")
 
+# ── Iterative Retrieval Correction ────────────────────────────────────────────
+# Minimum cosine similarity score for a chunk to count as relevant evidence
+RETRIEVAL_RELEVANCE_THRESHOLD: float = float(os.getenv("RETRIEVAL_RELEVANCE_THRESHOLD", "0.32"))
+# Minimum number of relevant chunks required before skipping corrective retry
+RETRIEVAL_MIN_RELEVANT_CHUNKS: int = int(os.getenv("RETRIEVAL_MIN_RELEVANT_CHUNKS", "1"))
+# Hard cap on corrective retrieval attempts to avoid loops and latency spikes
+RETRIEVAL_MAX_CORRECTION_ATTEMPTS: int = int(os.getenv("RETRIEVAL_MAX_CORRECTION_ATTEMPTS", "1"))
+# Jaccard word-overlap threshold above which a chunk is treated as redundant
+RETRIEVAL_REDUNDANCY_THRESHOLD: float = float(os.getenv("RETRIEVAL_REDUNDANCY_THRESHOLD", "0.85"))
+
 # ── API ───────────────────────────────────────────────────────────────────────
 MAX_FILE_SIZE_BYTES: int = int(os.getenv("MAX_FILE_SIZE_BYTES", str(10 * 1024 * 1024)))
 ALLOWED_EXTENSIONS: set[str] = {".pdf"}

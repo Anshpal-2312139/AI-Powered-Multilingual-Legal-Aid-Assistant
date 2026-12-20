@@ -254,3 +254,29 @@ export const generateLawyerQuestions = async (documentId, language = "English") 
   
   return response.json();
 };
+
+/**
+ * Fetch the latest saved Legal RAG benchmark report.
+ */
+export async function getLatestBenchmark() {
+  const response = await fetch(`${BASE_URL}/benchmark/latest`);
+  if (!response.ok) {
+    throw new Error('Failed to load benchmark report');
+  }
+  return response.json();
+}
+
+/**
+ * Run the Legal RAG benchmark comparing baseline vs iterative retrieval correction.
+ */
+export async function runBenchmark(backend = "chroma", topK = 3) {
+  const params = new URLSearchParams({ backend, top_k: String(topK) });
+  const response = await fetch(`${BASE_URL}/benchmark/run?${params.toString()}`, {
+    method: 'POST',
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(errorData?.detail || 'Failed to run benchmark');
+  }
+  return response.json();
+}

@@ -11,6 +11,7 @@ from app.api.schemas.assistant import (
 )
 from app.services.llm_service import _call_ollama, _call_ollama_chat
 from app.services.retrieval.factory import get_retriever
+from app.services.retrieval.corrective import retrieve_with_correction
 from app.repositories import extraction_store
 
 logger = logging.getLogger(__name__)
@@ -187,26 +188,24 @@ class AssistantService:
 
         logger.info("Processing general legal question (language=%s)", request.language)
 
-        # Retrieve relevant legal corpus chunks when available and sufficiently similar.
+        # Retrieve and verify relevant legal corpus chunks via Iterative Retrieval Correction.
         relevant_chunks = []
         sources: List[LegalSourceReference] = []
         try:
-            retriever = get_retriever()
-            if retriever.is_available():
-                results = retriever.search(query, top_k=3)
-                for r in results:
-                    if r.score >= 0.35:
-                        relevant_chunks.append(r)
-                        sources.append(
-                            LegalSourceReference(
-                                chunk_id=r.chunk_id,
-                                source_id=r.source_id,
-                                section=r.section,
-                                score=round(r.score, 3),
-                            )
+            report = retrieve_with_correction(query, retriever=get_retriever(), top_k=3)
+            if report.sufficient_evidence:
+                for r in report.results:
+                    relevant_chunks.append(r)
+                    sources.append(
+                        LegalSourceReference(
+                            chunk_id=r.chunk_id,
+                            source_id=r.source_id,
+                            section=r.section,
+                            score=round(r.score, 3),
                         )
+                    )
         except Exception as e:
-            logger.warning("Legal corpus retrieval failed for general query: %s", e)
+            logger.warning("Legal corpus corrective retrieval failed for general query: %s", e)
 
         requested_lang = (request.language or "Auto").strip()
         if requested_lang.lower() == "auto":

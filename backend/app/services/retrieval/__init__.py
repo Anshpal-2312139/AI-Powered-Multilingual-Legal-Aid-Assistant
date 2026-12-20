@@ -17,5 +17,17 @@ Usage
 
 from app.services.retrieval.base import BaseRetriever, RetrievalResult
 from app.services.retrieval.factory import get_retriever
+from app.services.retrieval.corrective import (
+    CorrectiveRetrievalReport,
+    retrieve_with_correction,
+    refine_query,
+)
 
-__all__ = ["BaseRetriever", "RetrievalResult", "get_retriever"]
+__all__ = [
+    "BaseRetriever",
+    "RetrievalResult",
+    "get_retriever",
+    "CorrectiveRetrievalReport",
+    "retrieve_with_correction",
+    "refine_query",
+]

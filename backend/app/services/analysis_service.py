@@ -15,9 +15,12 @@ from app.api.schemas.analysis import (
     DocumentAnalysisResponse,
     InitialAnalysisOutput,
     RelevantLawExplanation,
+    RiskAnalysisOutput,
+    RiskFlag,
 )
 from app.repositories import extraction_store
 from app.services.llm_service import generate_structured
+from app.services.retrieval.corrective import retrieve_with_correction
 from app.services.retrieval.factory import get_retriever
 
 logger = logging.getLogger(__name__)
@@ -87,38 +90,38 @@ def analyze_document(document_id: str) -> DocumentAnalysisResponse:
         system_prompt="You are an expert legal paralegal. Extract facts precisely without adding external knowledge."
     )
     
-    # 3. RAG Retrieval Pass
-    logger.info("Running RAG retrieval for relevant laws...")
+    # 3. Iterative Retrieval Correction RAG Pass
+    logger.info("Running iterative retrieval correction for relevant laws...")
     queries = _generate_rag_queries(initial_analysis)
     
     retriever = get_retriever()
     all_retrieved_chunks = []
+    total_retrieval_attempts = 0
+    total_filtered_out = 0
     
-    # Retrieve top 3 chunks for each query
     for q in queries:
         try:
-            results = retriever.search(q, top_k=3)
-            all_retrieved_chunks.extend(results)
+            report = retrieve_with_correction(q, retriever=retriever, top_k=3)
+            total_retrieval_attempts += report.attempts
+            total_filtered_out += report.filtered_out_count
+            all_retrieved_chunks.extend(report.results)
         except Exception as e:
-            logger.warning("RAG search failed for query '%s': %s", q, e)
+            logger.warning("Corrective RAG search failed for query '%s': %s", q, e)
             
-    # Deduplicate chunks based on chunk_id
-    seen_ids = set()
-    unique_chunks = []
+    # Deduplicate chunks based on chunk_id, keeping the highest score
+    best_chunks = {}
     for c in all_retrieved_chunks:
-        if c.chunk_id not in seen_ids:
-            seen_ids.add(c.chunk_id)
-            unique_chunks.append(c)
-            
-    # Keep only the top 5 overall to not overload LLM
-    unique_chunks = unique_chunks[:5]
+        prev = best_chunks.get(c.chunk_id)
+        if prev is None or c.score > prev.score:
+            best_chunks[c.chunk_id] = c
+    unique_chunks = sorted(best_chunks.values(), key=lambda c: c.score, reverse=True)[:5]
     
     relevant_laws: List[RelevantLawExplanation] = []
     insufficient_evidence = False
     
     # 4. Secondary LLM Pass: Ground laws in retrieved text
     if not unique_chunks:
-        logger.warning("No relevant legal chunks retrieved. Flagging insufficient evidence.")
+        logger.warning("No verified legal chunks remained after retrieval correction. Flagging insufficient evidence.")
         insufficient_evidence = True
     else:
         logger.info("Generating grounded legal explanations...")
@@ -159,7 +162,46 @@ def analyze_document(document_id: str) -> DocumentAnalysisResponse:
             logger.error("Failed to generate grounded law explanations: %s", e)
             insufficient_evidence = True
 
-    # 5. Assemble final response
+    # 5. Explainable Legal Risk Analysis Pass
+    logger.info("Running explainable clause-level legal risk analysis...")
+    risk_flags: List[RiskFlag] = []
+    overall_risk_level = "none"
+    risk_prompt = (
+        f"Review the following legal document and identify potentially risky, one-sided, "
+        f"ambiguous, penalty-heavy, missing-detail, or unenforceable clauses.\n\n"
+        f"DOCUMENT TEXT:\n"
+        f"-----------------\n"
+        f"{safe_text}\n"
+        f"-----------------\n\n"
+        f"RULES:\n"
+        f"- Only flag risks that are directly evidenced by the text (use exact quotes in evidence_quote).\n"
+        f"- Assign severity as 'high', 'medium', or 'low' carefully.\n"
+        f"- Explain clearly in plain English why a reader should pay attention.\n"
+        f"- Do NOT confuse paragraph numbers with page numbers; set page_number to null if unsure.\n"
+        f"- If the document is a sample/specimen or has few risks, note that honestly with appropriate severity."
+    )
+    try:
+        risk_output = generate_structured(
+            prompt=risk_prompt,
+            response_model=RiskAnalysisOutput,
+            system_prompt="You are an experienced Indian legal reviewer producing explainable clause-level risk flags strictly grounded in exact document quotes."
+        )
+        severity_order = {"high": 3, "medium": 2, "low": 1}
+        risk_flags = [
+            flag for flag in risk_output.risk_flags
+            if (flag.clause_title or "").strip() and (flag.explanation or "").strip()
+        ]
+        risk_flags.sort(key=lambda f: severity_order.get(f.severity, 0), reverse=True)
+        if any(f.severity == "high" for f in risk_flags):
+            overall_risk_level = "high"
+        elif any(f.severity == "medium" for f in risk_flags):
+            overall_risk_level = "medium"
+        elif risk_flags:
+            overall_risk_level = "low"
+    except Exception as e:
+        logger.warning("Explainable risk analysis pass failed (continuing without risk flags): %s", e)
+
+    # 6. Assemble final response
     now_iso = datetime.now(timezone.utc).isoformat()
     return DocumentAnalysisResponse(
         document_id=document_id,
@@ -177,5 +219,9 @@ def analyze_document(document_id: str) -> DocumentAnalysisResponse:
         attention_points=initial_analysis.attention_points,
         difficult_terms=initial_analysis.difficult_terms,
         relevant_laws=relevant_laws,
-        insufficient_evidence=insufficient_evidence
+        insufficient_evidence=insufficient_evidence,
+        risk_analysis=risk_flags,
+        overall_risk_level=overall_risk_level,
+        retrieval_attempts=total_retrieval_attempts,
+        filtered_out_chunks=total_filtered_out,
     )

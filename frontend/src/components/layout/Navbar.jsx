@@ -44,6 +44,13 @@ export default function Navbar() {
           >
             Upload
           </Link>
+          <Link
+            to="/benchmark"
+            className={`navbar__link ${pathname === "/benchmark" ? "navbar__link--active" : ""}`}
+            id="nav-benchmark"
+          >
+            Benchmark
+          </Link>
         </div>
 
         <Link to="/upload" className="navbar__cta" id="nav-cta">

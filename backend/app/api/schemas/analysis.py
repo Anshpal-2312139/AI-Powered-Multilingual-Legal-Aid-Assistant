@@ -7,7 +7,7 @@ These models enforce the schema that Ollama must return and validate it.
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 from pydantic import BaseModel, Field
 
@@ -31,6 +31,22 @@ class RelevantLawExplanation(BaseModel):
     explanation: str = Field(description="How this rule applies to the document.")
     source_chunk_ids: List[str] = Field(description="List of retrieved chunk IDs that this explanation is based on.", default_factory=list)
     source_names: List[str] = Field(description="Names/titles of the authoritative legal sources (e.g. 'Constitution of India').", default_factory=list)
+
+
+class RiskFlag(BaseModel):
+    """An explainable legal risk flag anchored to an exact quote from the document."""
+    clause_title: str = Field(description="Short title describing the risky or notable clause.")
+    severity: Literal["high", "medium", "low"] = Field(description="Risk severity level: high, medium, or low.")
+    category: str = Field(description="Risk category (e.g., 'One-Sided Term', 'Penalty', 'Missing Detail', 'Deadline', 'Liability').")
+    explanation: str = Field(description="Plain-language explanation of why this clause needs attention.")
+    evidence_quote: str = Field(description="Exact quote from the document text supporting this flag.")
+    page_number: Optional[int] = Field(default=None, description="Page number containing the quote, if known.")
+    recommended_action: str = Field(default="", description="Practical next step or question to verify with a lawyer.")
+
+
+class RiskAnalysisOutput(BaseModel):
+    """Structured LLM output for explainable clause-level legal risk analysis."""
+    risk_flags: List[RiskFlag] = Field(default_factory=list, description="Potentially risky, unfair, ambiguous, or missing clauses found strictly in the text.")
 
 
 class InitialAnalysisOutput(BaseModel):
@@ -82,3 +98,11 @@ class DocumentAnalysisResponse(BaseModel):
     # RAG Grounded Law
     relevant_laws: List[RelevantLawExplanation] = Field(default_factory=list)
     insufficient_evidence: bool = Field(default=False, description="True if no relevant laws could be confidently retrieved.")
+
+    # Explainable Legal Risk Analysis
+    risk_analysis: List[RiskFlag] = Field(default_factory=list, description="Clause-level risk flags with quoted evidence.")
+    overall_risk_level: Literal["none", "low", "medium", "high"] = Field(default="none", description="Highest risk severity present across risk_analysis.")
+
+    # Iterative Retrieval Correction metadata
+    retrieval_attempts: int = Field(default=0, description="Total retrieval attempts performed (initial + corrective retries).")
+    filtered_out_chunks: int = Field(default=0, description="Count of low-relevance or redundant chunks filtered out.")
