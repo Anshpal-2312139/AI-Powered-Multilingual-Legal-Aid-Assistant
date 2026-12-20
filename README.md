@@ -122,6 +122,19 @@ docker compose down               # stop stack (volumes persist data & models)
 
 > **Optional GPU:** Uncomment the `deploy.resources.reservations.devices` block under `ollama` in `docker-compose.yml` if deploying on a Linux host with an NVIDIA GPU and the NVIDIA Container Toolkit.
 
+### Deploy on Render (Blueprint)
+
+A ready-to-use `render.yaml` Blueprint is included at the repo root:
+
+1. Open [Render Dashboard](https://dashboard.render.com/) → **New** → **Blueprint**.
+2. Connect your fork (`Anshpal-2312139/AI-Powered-Multilingual-Legal-Aid-Assistant`, branch `feat/editorial-ui-and-multilingual-chat`).
+3. Fill in the prompted environment variables:
+   - `nyaya-setu-frontend`: `VITE_API_BASE_URL` = `https://<your-backend>.onrender.com/api`
+   - `nyaya-setu-backend`: `CORS_ORIGINS` = `https://<your-frontend>.onrender.com` and `OLLAMA_BASE_URL` = your Ollama server URL
+4. Click **Apply**.
+
+> **RAM / Plan note:** Render's **Static Site** frontend is free, while the **Docker backend** needs a paid plan (**Standard 2 GB+** / **Pro 4 GB+**) because PyTorch + ChromaDB + `sentence-transformers` exceed the 512 MB free tier. `render.yaml` passes `PYTORCH_CPU=true` to cut image size. Ollama also requires either a **4 GB+ private service** (commented in `render.yaml`) or an external Ollama URL.
+
 ---
 
 ## Deployment Checklist (Manual / Split Hosting)

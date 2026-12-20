@@ -15,9 +15,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies first for better layer caching
+# Install Python dependencies first for better layer caching.
+# Set PYTORCH_CPU=true (used by Render/CPU hosts) to avoid multi-GB CUDA wheels.
+ARG PYTORCH_CPU=false
 COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --upgrade pip \
+    && if [ "$PYTORCH_CPU" = "true" ]; then \
+         pip install --index-url https://download.pytorch.org/whl/cpu torch; \
+       fi \
+    && pip install -r requirements.txt
 
 # Copy backend source code
 COPY . .

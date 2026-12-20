@@ -1,0 +1,64 @@
+services:
+  # ── 1. React Frontend (Static Site — FREE tier on Render) ───────────────────
+  - type: web
+    name: nyaya-setu-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false   # Set to https://<your-backend-service>.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  # ── 2. FastAPI Backend (Docker Web Service — requires paid plan for RAM) ───
+  # Note: Render's Free tier (512 MB RAM) cannot hold PyTorch + ChromaDB +
+  # sentence-transformers + NLLB-200 in memory. Use Standard (2 GB) or Pro (4 GB).
+  - type: web
+    name: nyaya-setu-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerBuildArgs:
+      - key: PYTORCH_CPU
+        value: "true"
+    plan: standard
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: OLLAMA_BASE_URL
+        sync: false   # Point to a Render Ollama private service OR external Ollama URL
+      - key: LLM_MODEL
+        value: llama3.2
+      - key: EMBEDDING_MODEL
+        value: all-MiniLM-L6-v2
+      - key: RETRIEVER_BACKEND
+        value: chroma
+      - key: RETRIEVAL_RELEVANCE_THRESHOLD
+        value: "0.32"
+      - key: RETRIEVAL_MAX_CORRECTION_ATTEMPTS
+        value: "1"
+      - key: CORS_ORIGINS
+        sync: false   # Set to https://<your-frontend-service>.onrender.com
+    disk:
+      name: chroma-data
+      mountPath: /app/data/chroma
+      sizeGB: 2
+
+  # ── 3. Optional Ollama Private Service (paid 4 GB+ RAM plan) ───────────────
+  # Uncomment below if you want to host Ollama inside Render instead of an
+  # external GPU server / tunneled Ollama host.
+  # - type: pserv
+  #   name: nyaya-setu-ollama
+  #   runtime: image
+  #   image:
+  #     url: ollama/ollama:latest
+  #   plan: pro
+  #   disk:
+  #     name: ollama-models
+  #     mountPath: /root/.ollama
+  #     sizeGB: 10
