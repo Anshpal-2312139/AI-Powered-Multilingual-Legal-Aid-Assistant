@@ -22,12 +22,11 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    dockerBuildArgs:
-      - key: PYTORCH_CPU
-        value: "true"
     plan: standard
     healthCheckPath: /api/health
     envVars:
+      - key: PYTORCH_CPU
+        value: "true"
       - key: PORT
         value: "8000"
       - key: OLLAMA_BASE_URL
