@@ -101,7 +101,30 @@ Open `http://127.0.0.1:5173/` (Vite proxies `/api/*` → `http://127.0.0.1:8000`
 
 ---
 
-## Deployment Checklist
+## Docker Deployment (Recommended)
+
+Run the entire stack (**Ollama + FastAPI Backend + Nginx/React Frontend**) with persistent volumes and automatic ChromaDB corpus ingestion:
+
+```bash
+docker compose up --build -d
+```
+
+- **App UI:** `http://localhost:8080`
+- **Backend API & Docs:** `http://localhost:8000/docs`
+- **Ollama:** `http://localhost:11434` *(auto-pulls `llama3.2` on first launch via `ollama-init`)*
+
+Useful commands:
+```bash
+docker compose logs -f            # follow logs
+docker compose ps                 # check container health
+docker compose down               # stop stack (volumes persist data & models)
+```
+
+> **Optional GPU:** Uncomment the `deploy.resources.reservations.devices` block under `ollama` in `docker-compose.yml` if deploying on a Linux host with an NVIDIA GPU and the NVIDIA Container Toolkit.
+
+---
+
+## Deployment Checklist (Manual / Split Hosting)
 
 1. **Environment variables:** Configure `.env` (from `.env.example`):
    - `OLLAMA_BASE_URL` — URL of your running Ollama instance

@@ -1,0 +1,87 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: nyaya-setu-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    # To enable an NVIDIA GPU, uncomment the block below (requires NVIDIA Container Toolkit):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # One-shot helper that ensures the configured LLM model is pulled on first launch
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: nyaya-setu-ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+    entrypoint: ["/bin/sh", "-c", "ollama pull \"$LLM_MODEL\""]
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nyaya-setu-backend
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      LLM_RETRY_ATTEMPTS: ${LLM_RETRY_ATTEMPTS:-2}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-legal_corpus}
+      RETRIEVER_BACKEND: ${RETRIEVER_BACKEND:-chroma}
+      DEFAULT_TOP_K: ${DEFAULT_TOP_K:-5}
+      RETRIEVAL_RELEVANCE_THRESHOLD: ${RETRIEVAL_RELEVANCE_THRESHOLD:-0.32}
+      RETRIEVAL_MIN_RELEVANT_CHUNKS: ${RETRIEVAL_MIN_RELEVANT_CHUNKS:-1}
+      RETRIEVAL_MAX_CORRECTION_ATTEMPTS: ${RETRIEVAL_MAX_CORRECTION_ATTEMPTS:-1}
+      RETRIEVAL_REDUNDANCY_THRESHOLD: ${RETRIEVAL_REDUNDANCY_THRESHOLD:-0.85}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/app/data/chroma
+      - uploads_data:/app/data/uploads
+      - extractions_data:/app/data/extractions
+      - hf_cache:/root/.cache/huggingface
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: nyaya-setu-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  ollama_data:
+  chroma_data:
+  uploads_data:
+  extractions_data:
+  hf_cache:
