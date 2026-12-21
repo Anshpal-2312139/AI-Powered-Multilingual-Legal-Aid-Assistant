@@ -10,7 +10,7 @@ from app.api.schemas.assistant import (
     LegalSourceReference,
 )
 from app.config import LLM_PROVIDER
-from app.services.llm_service import _call_ollama, call_llm, call_llm_chat
+from app.services.llm_service import LLMServiceError, _call_ollama, call_llm, call_llm_chat
 from app.services.retrieval.factory import get_retriever
 from app.services.retrieval.corrective import retrieve_with_correction
 from app.repositories import extraction_store
@@ -256,6 +256,9 @@ class AssistantService:
 
         try:
             answer = call_llm_chat(chat_messages, system=system_prompt)
+        except LLMServiceError as e:
+            logger.error("LLM Error in general chat mode: %s", e)
+            raise RuntimeError(f"AI service unavailable: {e}") from e
         except Exception as e:
             logger.error("LLM Error in general chat mode: %s", e)
             raise RuntimeError("I'm sorry, I couldn't reach the AI model right now. Please check your configuration and try again.") from e

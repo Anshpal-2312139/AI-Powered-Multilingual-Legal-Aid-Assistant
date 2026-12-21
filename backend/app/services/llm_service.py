@@ -197,7 +197,13 @@ def _call_gemini_chat(
             if not response.is_success:
                 err_msg = response.text[:300].replace(api_key, "[REDACTED]")
                 logger.error("Gemini HTTP %s (model=%s): %s", response.status_code, model_name, err_msg)
-                raise LLMServiceError(f"Gemini API returned HTTP {response.status_code} for model {model_name}.")
+                reason = ""
+                try:
+                    reason = (response.json().get("error") or {}).get("message", "")[:160].replace(api_key, "[REDACTED]")
+                except Exception:
+                    pass
+                detail = f" ({reason})" if reason else ""
+                raise LLMServiceError(f"Gemini API HTTP {response.status_code} for model {model_name}{detail}")
 
             data = response.json()
             candidates = data.get("candidates") or []
