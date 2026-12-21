@@ -189,9 +189,10 @@ def _call_gemini_chat(
     primary_was_404 = False
     discovered_attempted = False
     response: Optional[httpx.Response] = None
+    last_timeout_error: Optional[str] = None
 
     try:
-        with httpx.Client(timeout=60.0) as client:
+        with httpx.Client(timeout=httpx.Timeout(25.0, connect=10.0)) as client:
             while candidates_queue:
                 model_name = candidates_queue.pop(0)
                 if model_name in tried_models:
@@ -199,11 +200,20 @@ def _call_gemini_chat(
                 tried_models.add(model_name)
 
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-                response = client.post(url, headers=headers, json=payload)
+                try:
+                    response = client.post(url, headers=headers, json=payload)
+                except httpx.TimeoutException as exc:
+                    last_timeout_error = f"{type(exc).__name__} on model {model_name}"
+                    logger.warning("Gemini model '%s' timed out (%s); trying fallback model...", model_name, type(exc).__name__)
+                    response = None
+                    for fallback in _GEMINI_FALLBACK_MODELS:
+                        if fallback not in tried_models and fallback not in candidates_queue:
+                            candidates_queue.append(fallback)
+                    continue
 
                 if response.is_success:
                     # Persist fallback choice only when the primary model is deprecated (404);
-                    # keep the primary model for future requests after transient 429/503 spikes.
+                    # keep the primary model for future requests after transient 429/503/timeout spikes.
                     if primary_was_404 and model_name != primary_model:
                         _resolved_gemini_model = model_name
                         logger.info("Switched to active Gemini model: %s", model_name)
@@ -234,7 +244,10 @@ def _call_gemini_chat(
                     if fallback not in tried_models and fallback not in candidates_queue:
                         candidates_queue.append(fallback)
 
-            assert response is not None
+            if response is None:
+                raise LLMServiceError(
+                    f"Failed to communicate with Gemini API: {last_timeout_error or 'all candidate models timed out'}"
+                )
             if not response.is_success:
                 err_msg = response.text[:300].replace(api_key, "[REDACTED]")
                 logger.error("Gemini HTTP %s (model=%s): %s", response.status_code, model_name, err_msg)

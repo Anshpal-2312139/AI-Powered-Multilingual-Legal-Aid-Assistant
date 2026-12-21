@@ -136,3 +136,20 @@ def test_gemini_does_not_fallback_on_403_and_redacts_key():
         assert mock_client.post.call_count == 1
         assert fake_secret not in str(exc_info.value)
         assert "[REDACTED]" in str(exc_info.value)
+
+
+def test_gemini_falls_back_on_timeout():
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.side_effect = [
+        httpx.ReadTimeout("timed out"),
+        _make_response(200, {"candidates": [{"content": {"parts": [{"text": "ok-after-timeout"}]}}]}),
+    ]
+
+    with patch.object(llm_service, "GEMINI_API_KEY", "test-fake-key"), \
+         patch.object(llm_service, "GEMINI_MODEL", "gemini-3.6-flash"), \
+         patch.object(llm_service, "_resolved_gemini_model", None), \
+         patch.object(llm_service.httpx, "Client", return_value=mock_client):
+        assert llm_service._call_gemini_chat([{"role": "user", "content": "hi"}]) == "ok-after-timeout"
+        assert mock_client.post.call_count == 2
+        assert llm_service._resolved_gemini_model is None
