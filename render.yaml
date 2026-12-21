@@ -8,7 +8,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false   # Set to https://<your-backend-name>.onrender.com/api
+        value: https://nyaya-setu-backend-vtg6.onrender.com/api
     routes:
       - type: rewrite
         source: /*
@@ -44,4 +44,4 @@ services:
       - key: RETRIEVAL_MAX_CORRECTION_ATTEMPTS
         value: "1"
       - key: CORS_ORIGINS
-        sync: false   # Set to https://<your-frontend-name>.onrender.com
+        value: https://nyaya-setu-frontend-9dag.onrender.com
