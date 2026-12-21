@@ -109,19 +109,50 @@ def _strip_json_fences(text: str) -> str:
     return cleaned
 
 
+_resolved_gemini_model: Optional[str] = None
+
+
+def _discover_gemini_model(client: httpx.Client, headers: dict[str, str]) -> Optional[str]:
+    """Query the Gemini models endpoint once to pick an active Flash model if configured model 404s."""
+    try:
+        resp = client.get("https://generativelanguage.googleapis.com/v1beta/models", headers=headers)
+        resp.raise_for_status()
+        models = resp.json().get("models") or []
+        supported = [
+            m["name"].removeprefix("models/")
+            for m in models
+            if "generateContent" in (m.get("supportedGenerationMethods") or [])
+            and m.get("name")
+        ]
+        # Prefer flash models (newest/stable first), falling back to any supported gemini model
+        flash_candidates = [
+            name for name in supported
+            if "flash" in name.lower() and "image" not in name.lower() and "tts" not in name.lower()
+            and "audio" not in name.lower() and "embedding" not in name.lower()
+        ]
+        if flash_candidates:
+            for preferred in ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"):
+                if preferred in flash_candidates:
+                    return preferred
+            return sorted(flash_candidates, reverse=True)[0]
+        return supported[0] if supported else None
+    except Exception as exc:
+        logger.warning("Gemini model discovery failed: %s", type(exc).__name__)
+        return None
+
+
 def _call_gemini_chat(
     messages: list[dict[str, str]],
     system: str = "",
     require_json: bool = False,
 ) -> str:
-    """Call Google Gemini REST API (free tier compatible, zero SDK needed)."""
-    if not GEMINI_API_KEY:
+    """Call Google Gemini REST API using header auth (never logs API keys in URLs)."""
+    global _resolved_gemini_model
+
+    api_key = GEMINI_API_KEY.strip()
+    if not api_key:
         raise LLMServiceError("GEMINI_API_KEY is not configured. Set it in your environment variables.")
 
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
-    )
     contents = [
         {
             "role": "model" if m["role"] == "assistant" else "user",
@@ -140,10 +171,34 @@ def _call_gemini_chat(
     if require_json:
         payload["generationConfig"]["responseMimeType"] = "application/json"
 
+    headers = {
+        "x-goog-api-key": api_key,
+        "Content-Type": "application/json",
+    }
+
+    model_name = _resolved_gemini_model or GEMINI_MODEL.strip() or "gemini-3.6-flash"
     try:
         with httpx.Client(timeout=90.0) as client:
-            response = client.post(url, json=payload)
-            response.raise_for_status()
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            response = client.post(url, headers=headers, json=payload)
+
+            # Auto-discover an active model once if the configured model was deprecated (404)
+            if response.status_code == 404:
+                logger.warning("Gemini model '%s' returned 404; discovering active model...", model_name)
+                fallback_model = _discover_gemini_model(client, headers)
+                if fallback_model and fallback_model != model_name:
+                    model_name = fallback_model
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                    response = client.post(url, headers=headers, json=payload)
+                    if response.is_success:
+                        _resolved_gemini_model = model_name
+                        logger.info("Switched to active Gemini model: %s", model_name)
+
+            if not response.is_success:
+                err_msg = response.text[:300].replace(api_key, "[REDACTED]")
+                logger.error("Gemini HTTP %s (model=%s): %s", response.status_code, model_name, err_msg)
+                raise LLMServiceError(f"Gemini API returned HTTP {response.status_code} for model {model_name}.")
+
             data = response.json()
             candidates = data.get("candidates") or []
             if not candidates:
@@ -151,9 +206,11 @@ def _call_gemini_chat(
             parts = candidates[0].get("content", {}).get("parts") or []
             text = "".join(p.get("text", "") for p in parts)
             return _strip_json_fences(text) if require_json else text
+    except LLMServiceError:
+        raise
     except httpx.HTTPError as e:
-        logger.error("Gemini HTTP Error: %s", e)
-        raise LLMServiceError(f"Failed to communicate with Gemini API: {e}")
+        logger.error("Gemini network error (model=%s): %s", model_name, type(e).__name__)
+        raise LLMServiceError(f"Failed to communicate with Gemini API: {type(e).__name__}")
 
 
 def _call_groq_chat(
