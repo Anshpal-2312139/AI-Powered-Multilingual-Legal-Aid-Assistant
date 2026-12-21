@@ -93,6 +93,7 @@ def test_gemini_falls_back_on_503_without_persisting_override():
     with patch.object(llm_service, "GEMINI_API_KEY", "test-fake-key"), \
          patch.object(llm_service, "GEMINI_MODEL", "gemini-3.6-flash"), \
          patch.object(llm_service, "_resolved_gemini_model", None), \
+         patch.object(llm_service, "_transient_gemini_fallback", None), \
          patch.object(llm_service.httpx, "Client", return_value=mock_client):
         result = llm_service._call_gemini_chat([{"role": "user", "content": "What is Article 21?"}])
         assert result == "fallback-answer"
@@ -102,6 +103,13 @@ def test_gemini_falls_back_on_503_without_persisting_override():
         assert all("?key=" not in u for u in called_urls)
         assert all(h.get("x-goog-api-key") == "test-fake-key" for h in captured_headers)
         assert llm_service._resolved_gemini_model is None
+        assert llm_service._transient_gemini_fallback is not None
+        assert llm_service._transient_gemini_fallback[0] == "gemini-3.5-flash-lite"
+
+        # Second call inside cooldown goes straight to the healthy fallback model
+        assert llm_service._call_gemini_chat([{"role": "user", "content": "Follow-up"}]) == "fallback-answer"
+        assert len(called_urls) == 3
+        assert "gemini-3.5-flash-lite" in called_urls[2]
 
 
 def test_gemini_falls_back_on_429():
@@ -116,6 +124,7 @@ def test_gemini_falls_back_on_429():
     with patch.object(llm_service, "GEMINI_API_KEY", "test-fake-key"), \
          patch.object(llm_service, "GEMINI_MODEL", "gemini-3.6-flash"), \
          patch.object(llm_service, "_resolved_gemini_model", None), \
+         patch.object(llm_service, "_transient_gemini_fallback", None), \
          patch.object(llm_service.httpx, "Client", return_value=mock_client):
         assert llm_service._call_gemini_chat([{"role": "user", "content": "hi"}]) == "ok-after-429"
         assert mock_client.post.call_count == 2
@@ -130,6 +139,7 @@ def test_gemini_does_not_fallback_on_403_and_redacts_key():
     with patch.object(llm_service, "GEMINI_API_KEY", fake_secret), \
          patch.object(llm_service, "GEMINI_MODEL", "gemini-3.6-flash"), \
          patch.object(llm_service, "_resolved_gemini_model", None), \
+         patch.object(llm_service, "_transient_gemini_fallback", None), \
          patch.object(llm_service.httpx, "Client", return_value=mock_client):
         with pytest.raises(llm_service.LLMServiceError) as exc_info:
             llm_service._call_gemini_chat([{"role": "user", "content": "hi"}])
@@ -149,6 +159,7 @@ def test_gemini_falls_back_on_timeout():
     with patch.object(llm_service, "GEMINI_API_KEY", "test-fake-key"), \
          patch.object(llm_service, "GEMINI_MODEL", "gemini-3.6-flash"), \
          patch.object(llm_service, "_resolved_gemini_model", None), \
+         patch.object(llm_service, "_transient_gemini_fallback", None), \
          patch.object(llm_service.httpx, "Client", return_value=mock_client):
         assert llm_service._call_gemini_chat([{"role": "user", "content": "hi"}]) == "ok-after-timeout"
         assert mock_client.post.call_count == 2

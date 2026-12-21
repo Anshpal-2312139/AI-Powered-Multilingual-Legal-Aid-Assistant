@@ -7,6 +7,7 @@ Enforces strict JSON structured outputs and implements a retry/repair loop.
 
 import json
 import logging
+import time
 from typing import Type, TypeVar, Any, Optional
 
 import httpx
@@ -110,6 +111,8 @@ def _strip_json_fences(text: str) -> str:
 
 
 _resolved_gemini_model: Optional[str] = None
+_transient_gemini_fallback: Optional[tuple[str, float]] = None
+_TRANSIENT_FALLBACK_TTL_SECONDS = 300.0
 _GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
     "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
@@ -174,7 +177,7 @@ def _call_gemini_chat(
     require_json: bool = False,
 ) -> str:
     """Call Google Gemini REST API using header auth (never logs API keys in URLs)."""
-    global _resolved_gemini_model
+    global _resolved_gemini_model, _transient_gemini_fallback
 
     api_key = GEMINI_API_KEY.strip()
     if not api_key:
@@ -203,7 +206,12 @@ def _call_gemini_chat(
         "Content-Type": "application/json",
     }
 
-    primary_model = _resolved_gemini_model or GEMINI_MODEL.strip() or "gemini-3.6-flash"
+    configured_model = _resolved_gemini_model or GEMINI_MODEL.strip() or "gemini-3.6-flash"
+    if _transient_gemini_fallback and time.monotonic() < _transient_gemini_fallback[1]:
+        primary_model = _transient_gemini_fallback[0]
+    else:
+        _transient_gemini_fallback = None
+        primary_model = configured_model
     model_name = primary_model
     tried_models: set[str] = set()
     candidates_queue: list[str] = [primary_model]
@@ -239,13 +247,20 @@ def _call_gemini_chat(
                     continue
 
                 if response.is_success:
-                    # Persist fallback choice only when the primary model is deprecated (404);
-                    # keep the primary model for future requests after transient 429/503/timeout spikes.
+                    # Persist fallback permanently only when the configured model is deprecated (404).
+                    # For transient 429/503/timeout spikes, pin the working fallback briefly (5 min)
+                    # so multi-pass analysis and follow-up turns stay fast without retrying a hung model.
                     if primary_was_404 and model_name != primary_model:
                         _resolved_gemini_model = model_name
+                        _transient_gemini_fallback = None
                         logger.info("Switched to active Gemini model: %s", model_name)
                     elif model_name != primary_model:
-                        logger.info("Served Gemini request via temporary fallback model: %s", model_name)
+                        _transient_gemini_fallback = (model_name, time.monotonic() + _TRANSIENT_FALLBACK_TTL_SECONDS)
+                        logger.info(
+                            "Served Gemini request via temporary fallback model: %s (cooldown %ds)",
+                            model_name,
+                            int(_TRANSIENT_FALLBACK_TTL_SECONDS),
+                        )
                     break
 
                 attempts_summary.append(f"{model_name}={response.status_code}")

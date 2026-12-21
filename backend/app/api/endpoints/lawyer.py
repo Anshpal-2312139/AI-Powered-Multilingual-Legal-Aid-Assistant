@@ -5,7 +5,7 @@ from app.services.lawyer_service import lawyer_service
 router = APIRouter()
 
 @router.post("/generate", response_model=LawyerQuestionsResponse, summary="Generate questions for a lawyer")
-async def generate_lawyer_questions(request: LawyerQuestionsRequest):
+def generate_lawyer_questions(request: LawyerQuestionsRequest):
     """
     Generates document-specific questions grouped by topic to ask a lawyer.
     """

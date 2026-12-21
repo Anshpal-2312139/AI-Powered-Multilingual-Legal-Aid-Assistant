@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/documents", tags=["analysis"])
     status_code=200,
     summary="Analyze an extracted document using the local LLM and RAG engine"
 )
-async def analyze_document_endpoint(document_id: str):
+def analyze_document_endpoint(document_id: str):
     """
     Trigger the Phase 5 analysis pipeline.
     

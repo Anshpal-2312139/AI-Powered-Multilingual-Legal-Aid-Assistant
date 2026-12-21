@@ -9,7 +9,7 @@ class TranslationRequest(BaseModel):
     target_language: str
 
 @router.post("/translate")
-async def translate_analysis_endpoint(request: TranslationRequest):
+def translate_analysis_endpoint(request: TranslationRequest):
     """
     Translates the relevant explanation text in an analysis response.
     Returns a new dict with translated narrative fields and original structured fields.
