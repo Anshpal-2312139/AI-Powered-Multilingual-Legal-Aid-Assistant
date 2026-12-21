@@ -118,8 +118,8 @@ _GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
 _RETRYABLE_GEMINI_STATUSES: tuple[int, ...] = (404, 429, 503)
 
 
-def _discover_gemini_model(client: httpx.Client, headers: dict[str, str]) -> Optional[str]:
-    """Query the Gemini models endpoint once to pick an active Flash model if configured model 404s."""
+def _discover_gemini_models(client: httpx.Client, headers: dict[str, str]) -> list[str]:
+    """Query the Gemini models endpoint once to list active generateContent models in priority order."""
     try:
         resp = client.get("https://generativelanguage.googleapis.com/v1beta/models", headers=headers)
         resp.raise_for_status()
@@ -130,21 +130,42 @@ def _discover_gemini_model(client: httpx.Client, headers: dict[str, str]) -> Opt
             if "generateContent" in (m.get("supportedGenerationMethods") or [])
             and m.get("name")
         ]
-        # Prefer flash models (newest/stable first), falling back to any supported gemini model
-        flash_candidates = [
+        # Prefer lightweight/fast text flash models first, excluding media/embedding variants
+        excluded_tokens = ("image", "tts", "audio", "embedding", "live", "veo", "imagen", "robotics", "computer-use")
+        text_models = [
             name for name in supported
-            if "flash" in name.lower() and "image" not in name.lower() and "tts" not in name.lower()
-            and "audio" not in name.lower() and "embedding" not in name.lower()
+            if not any(tok in name.lower() for tok in excluded_tokens)
         ]
-        if flash_candidates:
-            for preferred in ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"):
-                if preferred in flash_candidates:
-                    return preferred
-            return sorted(flash_candidates, reverse=True)[0]
-        return supported[0] if supported else None
+        flash_models = [name for name in text_models if "flash" in name.lower()]
+        preferred_order = (
+            "gemini-2.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-3.5-flash-lite",
+            "gemini-3.6-flash",
+            "gemini-3.8-flash",
+            "gemini-flash-latest",
+            "gemini-flash-lite-latest",
+        )
+        ordered: list[str] = []
+        for pref in preferred_order:
+            if pref in flash_models and pref not in ordered:
+                ordered.append(pref)
+        for name in sorted(flash_models, reverse=True):
+            if name not in ordered:
+                ordered.append(name)
+        for name in sorted(text_models, reverse=True):
+            if name not in ordered:
+                ordered.append(name)
+        return ordered
     except Exception as exc:
         logger.warning("Gemini model discovery failed: %s", type(exc).__name__)
-        return None
+        return []
+
+
+def _discover_gemini_model(client: httpx.Client, headers: dict[str, str]) -> Optional[str]:
+    """Return the highest-priority active Gemini model, if discoverable."""
+    models = _discover_gemini_models(client, headers)
+    return models[0] if models else None
 
 
 def _call_gemini_chat(
@@ -186,14 +207,15 @@ def _call_gemini_chat(
     model_name = primary_model
     tried_models: set[str] = set()
     candidates_queue: list[str] = [primary_model]
+    attempts_summary: list[str] = []
     primary_was_404 = False
     discovered_attempted = False
     response: Optional[httpx.Response] = None
-    last_timeout_error: Optional[str] = None
+    max_attempts = 6
 
     try:
-        with httpx.Client(timeout=httpx.Timeout(25.0, connect=10.0)) as client:
-            while candidates_queue:
+        with httpx.Client(timeout=httpx.Timeout(20.0, connect=8.0)) as client:
+            while candidates_queue and len(tried_models) < max_attempts:
                 model_name = candidates_queue.pop(0)
                 if model_name in tried_models:
                     continue
@@ -203,12 +225,17 @@ def _call_gemini_chat(
                 try:
                     response = client.post(url, headers=headers, json=payload)
                 except httpx.TimeoutException as exc:
-                    last_timeout_error = f"{type(exc).__name__} on model {model_name}"
+                    attempts_summary.append(f"{model_name}={type(exc).__name__}")
                     logger.warning("Gemini model '%s' timed out (%s); trying fallback model...", model_name, type(exc).__name__)
                     response = None
                     for fallback in _GEMINI_FALLBACK_MODELS:
                         if fallback not in tried_models and fallback not in candidates_queue:
                             candidates_queue.append(fallback)
+                    if not candidates_queue and not discovered_attempted:
+                        discovered_attempted = True
+                        for m in _discover_gemini_models(client, headers):
+                            if m not in tried_models and m not in candidates_queue:
+                                candidates_queue.append(m)
                     continue
 
                 if response.is_success:
@@ -221,6 +248,8 @@ def _call_gemini_chat(
                         logger.info("Served Gemini request via temporary fallback model: %s", model_name)
                     break
 
+                attempts_summary.append(f"{model_name}={response.status_code}")
+
                 if response.status_code not in _RETRYABLE_GEMINI_STATUSES:
                     break
 
@@ -229,10 +258,11 @@ def _call_gemini_chat(
                         primary_was_404 = True
                     if not discovered_attempted:
                         discovered_attempted = True
-                        logger.warning("Gemini model '%s' returned 404; discovering active model...", model_name)
-                        discovered = _discover_gemini_model(client, headers)
-                        if discovered and discovered not in tried_models and discovered not in candidates_queue:
-                            candidates_queue.insert(0, discovered)
+                        logger.warning("Gemini model '%s' returned 404; discovering active models...", model_name)
+                        discovered_list = _discover_gemini_models(client, headers)
+                        for m in reversed(discovered_list):
+                            if m not in tried_models and m not in candidates_queue:
+                                candidates_queue.insert(0, m)
                 else:
                     logger.warning(
                         "Gemini model '%s' returned HTTP %s; trying fallback model...",
@@ -244,20 +274,26 @@ def _call_gemini_chat(
                     if fallback not in tried_models and fallback not in candidates_queue:
                         candidates_queue.append(fallback)
 
+                if not candidates_queue and not discovered_attempted:
+                    discovered_attempted = True
+                    for m in _discover_gemini_models(client, headers):
+                        if m not in tried_models and m not in candidates_queue:
+                            candidates_queue.append(m)
+
             if response is None:
-                raise LLMServiceError(
-                    f"Failed to communicate with Gemini API: {last_timeout_error or 'all candidate models timed out'}"
-                )
+                summary = ", ".join(attempts_summary) or "all candidate models timed out"
+                raise LLMServiceError(f"Failed to communicate with Gemini API: {summary}")
             if not response.is_success:
                 err_msg = response.text[:300].replace(api_key, "[REDACTED]")
-                logger.error("Gemini HTTP %s (model=%s): %s", response.status_code, model_name, err_msg)
+                logger.error("Gemini HTTP %s (attempts=%s): %s", response.status_code, ", ".join(attempts_summary), err_msg)
                 reason = ""
                 try:
                     reason = (response.json().get("error") or {}).get("message", "")[:160].replace(api_key, "[REDACTED]")
                 except Exception:
                     pass
                 detail = f" ({reason})" if reason else ""
-                raise LLMServiceError(f"Gemini API HTTP {response.status_code} for model {model_name}{detail}")
+                summary = f" [tried: {', '.join(attempts_summary)}]" if len(attempts_summary) > 1 else ""
+                raise LLMServiceError(f"Gemini API HTTP {response.status_code} for model {model_name}{detail}{summary}")
 
             data = response.json()
             candidates = data.get("candidates") or []
