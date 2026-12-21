@@ -222,7 +222,7 @@ def _call_gemini_chat(
     max_attempts = 6
 
     try:
-        with httpx.Client(timeout=httpx.Timeout(20.0, connect=8.0)) as client:
+        with httpx.Client(timeout=httpx.Timeout(30.0, connect=8.0)) as client:
             while candidates_queue and len(tried_models) < max_attempts:
                 model_name = candidates_queue.pop(0)
                 if model_name in tried_models:
