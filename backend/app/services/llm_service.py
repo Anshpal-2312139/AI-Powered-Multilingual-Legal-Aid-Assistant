@@ -110,6 +110,12 @@ def _strip_json_fences(text: str) -> str:
 
 
 _resolved_gemini_model: Optional[str] = None
+_GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+)
+_RETRYABLE_GEMINI_STATUSES: tuple[int, ...] = (404, 429, 503)
 
 
 def _discover_gemini_model(client: httpx.Client, headers: dict[str, str]) -> Optional[str]:
@@ -176,24 +182,59 @@ def _call_gemini_chat(
         "Content-Type": "application/json",
     }
 
-    model_name = _resolved_gemini_model or GEMINI_MODEL.strip() or "gemini-3.6-flash"
-    try:
-        with httpx.Client(timeout=90.0) as client:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-            response = client.post(url, headers=headers, json=payload)
+    primary_model = _resolved_gemini_model or GEMINI_MODEL.strip() or "gemini-3.6-flash"
+    model_name = primary_model
+    tried_models: set[str] = set()
+    candidates_queue: list[str] = [primary_model]
+    primary_was_404 = False
+    discovered_attempted = False
+    response: Optional[httpx.Response] = None
 
-            # Auto-discover an active model once if the configured model was deprecated (404)
-            if response.status_code == 404:
-                logger.warning("Gemini model '%s' returned 404; discovering active model...", model_name)
-                fallback_model = _discover_gemini_model(client, headers)
-                if fallback_model and fallback_model != model_name:
-                    model_name = fallback_model
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-                    response = client.post(url, headers=headers, json=payload)
-                    if response.is_success:
+    try:
+        with httpx.Client(timeout=60.0) as client:
+            while candidates_queue:
+                model_name = candidates_queue.pop(0)
+                if model_name in tried_models:
+                    continue
+                tried_models.add(model_name)
+
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                response = client.post(url, headers=headers, json=payload)
+
+                if response.is_success:
+                    # Persist fallback choice only when the primary model is deprecated (404);
+                    # keep the primary model for future requests after transient 429/503 spikes.
+                    if primary_was_404 and model_name != primary_model:
                         _resolved_gemini_model = model_name
                         logger.info("Switched to active Gemini model: %s", model_name)
+                    elif model_name != primary_model:
+                        logger.info("Served Gemini request via temporary fallback model: %s", model_name)
+                    break
 
+                if response.status_code not in _RETRYABLE_GEMINI_STATUSES:
+                    break
+
+                if response.status_code == 404:
+                    if model_name == primary_model:
+                        primary_was_404 = True
+                    if not discovered_attempted:
+                        discovered_attempted = True
+                        logger.warning("Gemini model '%s' returned 404; discovering active model...", model_name)
+                        discovered = _discover_gemini_model(client, headers)
+                        if discovered and discovered not in tried_models and discovered not in candidates_queue:
+                            candidates_queue.insert(0, discovered)
+                else:
+                    logger.warning(
+                        "Gemini model '%s' returned HTTP %s; trying fallback model...",
+                        model_name,
+                        response.status_code,
+                    )
+
+                for fallback in _GEMINI_FALLBACK_MODELS:
+                    if fallback not in tried_models and fallback not in candidates_queue:
+                        candidates_queue.append(fallback)
+
+            assert response is not None
             if not response.is_success:
                 err_msg = response.text[:300].replace(api_key, "[REDACTED]")
                 logger.error("Gemini HTTP %s (model=%s): %s", response.status_code, model_name, err_msg)
