@@ -122,18 +122,24 @@ docker compose down               # stop stack (volumes persist data & models)
 
 > **Optional GPU:** Uncomment the `deploy.resources.reservations.devices` block under `ollama` in `docker-compose.yml` if deploying on a Linux host with an NVIDIA GPU and the NVIDIA Container Toolkit.
 
-### Deploy on Render (Blueprint)
+### Deploy 24/7 for FREE on Render (No Card Required — Hybrid Cloud Mode)
 
-A ready-to-use `render.yaml` Blueprint is included at the repo root:
+The repo stays **100% offline/local by default** (`LLM_PROVIDER=ollama`, `RETRIEVER_BACKEND=chroma`). For a **permanent 24/7 zero-card URL**, `render.yaml` switches cleanly to a slim cloud container (`backend/Dockerfile.cloud` + `requirements-cloud.txt`, `< 150 MB RAM`):
 
-1. Open [Render Dashboard](https://dashboard.render.com/) → **New** → **Blueprint**.
-2. Connect your fork (`Anshpal-2312139/AI-Powered-Multilingual-Legal-Aid-Assistant`, branch `feat/editorial-ui-and-multilingual-chat`).
-3. Fill in the prompted environment variables:
-   - `nyaya-setu-frontend`: `VITE_API_BASE_URL` = `https://<your-backend>.onrender.com/api`
-   - `nyaya-setu-backend`: `CORS_ORIGINS` = `https://<your-frontend>.onrender.com` and `OLLAMA_BASE_URL` = your Ollama server URL
-4. Click **Apply**.
+- **Frontend:** Render Static Site (`plan: free`, no card)
+- **Backend:** Render Free Docker Web Service (`LLM_PROVIDER=gemini` or `groq`, `RETRIEVER_BACKEND=tfidf` pure-Python cosine retrieval, **no persistent disk, no card required**)
 
-> **RAM / Plan note:** Render's **Static Site** frontend is free, while the **Docker backend** needs a paid plan (**Standard 2 GB+** / **Pro 4 GB+**) because PyTorch + ChromaDB + `sentence-transformers` exceed the 512 MB free tier. `render.yaml` passes `PYTORCH_CPU=true` to cut image size. Ollama also requires either a **4 GB+ private service** (commented in `render.yaml`) or an external Ollama URL.
+Steps:
+1. Get a free **Gemini API key** at [Google AI Studio](https://aistudio.google.com/apikey) *(or a free Groq key at [console.groq.com](https://console.groq.com/) if you change `LLM_PROVIDER=groq`)*.
+2. Open [Render Dashboard](https://dashboard.render.com/) → **New +** → **Blueprint**.
+3. Connect `Anshpal-2312139/AI-Powered-Multilingual-Legal-Aid-Assistant`, branch `feat/editorial-ui-and-multilingual-chat`.
+4. Enter the prompted environment variables:
+   - `nyaya-setu-frontend` → `VITE_API_BASE_URL` = `https://<your-backend>.onrender.com/api`
+   - `nyaya-setu-backend` → `CORS_ORIGINS` = `https://<your-frontend>.onrender.com`
+   - `nyaya-setu-backend` → `GEMINI_API_KEY` = your free key *(leave `GROQ_API_KEY` blank unless using Groq)*
+5. Click **Apply** — both services build and stay online 24/7 (`git push` auto-redeploys).
+
+> **Note:** Render Free sleeps after 15 minutes of inactivity (~30–50s wake-up on the first visit), and in cloud mode prompts are sent to the configured API instead of local Ollama. Local **Docker Compose** always remains 100% private and offline.
 
 ---
 

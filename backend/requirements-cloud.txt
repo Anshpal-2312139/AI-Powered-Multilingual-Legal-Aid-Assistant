@@ -1,0 +1,14 @@
+# Ultra-lightweight requirements for Render Free (512 MB RAM, zero PyTorch/ChromaDB).
+# Use with: LLM_PROVIDER=gemini|groq and RETRIEVER_BACKEND=tfidf
+
+fastapi
+uvicorn
+pydantic
+python-multipart
+python-dotenv
+httpx
+pymupdf
+pypdf
+pyyaml
+numpy
+gTTS

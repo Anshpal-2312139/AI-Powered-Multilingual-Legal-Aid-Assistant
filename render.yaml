@@ -1,5 +1,5 @@
 services:
-  # ── 1. React Frontend (Static Site — FREE tier on Render) ───────────────────
+  # ── 1. React Frontend (Static Site — FREE forever, no card) ─────────────────
   - type: web
     name: nyaya-setu-frontend
     runtime: static
@@ -8,56 +8,40 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false   # Set to https://<your-backend-service>.onrender.com/api
+        sync: false   # Set to https://<your-backend-name>.onrender.com/api
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
 
-  # ── 2. FastAPI Backend (Docker Web Service — requires paid plan for RAM) ───
-  # Note: Render's Free tier (512 MB RAM) cannot hold PyTorch + ChromaDB +
-  # sentence-transformers + NLLB-200 in memory. Use Standard (2 GB) or Pro (4 GB).
+  # ── 2. Lightweight FastAPI Backend (FREE tier, 512 MB RAM, no card) ─────────
+  # Uses Dockerfile.cloud (no PyTorch/ChromaDB) + RETRIEVER_BACKEND=tfidf +
+  # free-tier Gemini API (or switch LLM_PROVIDER=groq and set GROQ_API_KEY).
   - type: web
     name: nyaya-setu-backend
     runtime: docker
     rootDir: backend
-    dockerfilePath: ./Dockerfile
-    plan: standard
+    dockerfilePath: ./Dockerfile.cloud
+    plan: free
     healthCheckPath: /api/health
     envVars:
-      - key: PYTORCH_CPU
-        value: "true"
       - key: PORT
         value: "8000"
-      - key: OLLAMA_BASE_URL
-        sync: false   # Point to a Render Ollama private service OR external Ollama URL
-      - key: LLM_MODEL
-        value: llama3.2
-      - key: EMBEDDING_MODEL
-        value: all-MiniLM-L6-v2
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false   # Paste free key from https://aistudio.google.com/apikey
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GROQ_API_KEY
+        sync: false   # Optional: only needed if you switch LLM_PROVIDER=groq
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
       - key: RETRIEVER_BACKEND
-        value: chroma
+        value: tfidf
       - key: RETRIEVAL_RELEVANCE_THRESHOLD
-        value: "0.32"
+        value: "0.25"
       - key: RETRIEVAL_MAX_CORRECTION_ATTEMPTS
         value: "1"
       - key: CORS_ORIGINS
-        sync: false   # Set to https://<your-frontend-service>.onrender.com
-    disk:
-      name: chroma-data
-      mountPath: /app/data/chroma
-      sizeGB: 2
-
-  # ── 3. Optional Ollama Private Service (paid 4 GB+ RAM plan) ───────────────
-  # Uncomment below if you want to host Ollama inside Render instead of an
-  # external GPU server / tunneled Ollama host.
-  # - type: pserv
-  #   name: nyaya-setu-ollama
-  #   runtime: image
-  #   image:
-  #     url: ollama/ollama:latest
-  #   plan: pro
-  #   disk:
-  #     name: ollama-models
-  #     mountPath: /root/.ollama
-  #     sizeGB: 10
+        sync: false   # Set to https://<your-frontend-name>.onrender.com

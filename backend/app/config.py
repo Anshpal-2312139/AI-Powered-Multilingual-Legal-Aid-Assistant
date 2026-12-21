@@ -68,9 +68,16 @@ ALLOWED_EXTENSIONS: set[str] = {".pdf"}
 ALLOWED_MIME_TYPES: set[str] = {"application/pdf"}
 
 # ── Phase 5: LLM Configuration ────────────────────────────────────────────────
+# Provider: "ollama" (default, 100% local), "gemini", or "groq" (cloud-free mode)
+LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
 # Local Ollama instance URL (defaults to standard local port)
 OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 # The LLM model to use. 'llama3.2' or 'mistral' are good standard choices.
 LLM_MODEL: str = os.getenv("LLM_MODEL", "llama3.2")
+# Optional free-tier cloud LLM settings (used only when LLM_PROVIDER=gemini|groq)
+GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 # How many times to retry if the LLM returns invalid JSON or fails validation
 LLM_RETRY_ATTEMPTS: int = int(os.getenv("LLM_RETRY_ATTEMPTS", "2"))

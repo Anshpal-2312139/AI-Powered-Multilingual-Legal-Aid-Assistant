@@ -9,7 +9,8 @@ from app.api.schemas.assistant import (
     GeneralQuestionResponse,
     LegalSourceReference,
 )
-from app.services.llm_service import _call_ollama, _call_ollama_chat
+from app.config import LLM_PROVIDER
+from app.services.llm_service import _call_ollama, call_llm, call_llm_chat
 from app.services.retrieval.factory import get_retriever
 from app.services.retrieval.corrective import retrieve_with_correction
 from app.repositories import extraction_store
@@ -142,7 +143,11 @@ class AssistantService:
         prompt = f"DOCUMENT CONTEXT:\n{context_text}\n\nUSER QUESTION: {request.query}\n\nANSWER:"
         
         try:
-            answer = _call_ollama(prompt, system=system_prompt, require_json=False)
+            answer = (
+                _call_ollama(prompt, system=system_prompt, require_json=False)
+                if LLM_PROVIDER.lower() == "ollama"
+                else call_llm(prompt, system=system_prompt, require_json=False)
+            )
         except Exception as e:
             logger.error(f"LLM Error in ask mode: {e}")
             answer = "I'm sorry, I encountered an error while thinking. Please try again."
@@ -173,7 +178,11 @@ class AssistantService:
         )
         
         try:
-            answer = _call_ollama(prompt, system=system_prompt, require_json=False)
+            answer = (
+                _call_ollama(prompt, system=system_prompt, require_json=False)
+                if LLM_PROVIDER.lower() == "ollama"
+                else call_llm(prompt, system=system_prompt, require_json=False)
+            )
         except Exception as e:
             logger.error(f"LLM Error in guide mode: {e}")
             answer = "I'm sorry, I encountered an error while generating the guide."
@@ -246,10 +255,10 @@ class AssistantService:
         chat_messages.append({"role": "user", "content": user_content})
 
         try:
-            answer = _call_ollama_chat(chat_messages, system=system_prompt)
+            answer = call_llm_chat(chat_messages, system=system_prompt)
         except Exception as e:
             logger.error("LLM Error in general chat mode: %s", e)
-            raise RuntimeError("I'm sorry, I couldn't connect to the local AI model right now. Please make sure Ollama is running and try again.") from e
+            raise RuntimeError("I'm sorry, I couldn't reach the AI model right now. Please check your configuration and try again.") from e
 
         return GeneralQuestionResponse(
             answer=answer.strip(),

@@ -48,6 +48,21 @@ class TranslationService:
         tgt_code = self.lang_map.get(target_lang, target_lang)
         if tgt_code == "eng_Latn":
             return text  # Already English
+
+        # In lightweight cloud mode (no local NLLB-200 / PyTorch), translate via configured LLM API.
+        from app.config import LLM_PROVIDER
+        if LLM_PROVIDER.lower() != "ollama":
+            try:
+                from app.services.llm_service import call_llm
+                return call_llm(
+                    f"Translate the following text accurately into {target_lang}. "
+                    f"Preserve numbers, dates, names, and legal references. Output ONLY the translation.\n\n{text}",
+                    system="You are a precise legal translator. Output only the translated text.",
+                    require_json=False,
+                ).strip()
+            except Exception as e:
+                logger.error("Cloud translation failed for '%s...': %s", text[:50], e)
+                return text
             
         self._load_model()
         

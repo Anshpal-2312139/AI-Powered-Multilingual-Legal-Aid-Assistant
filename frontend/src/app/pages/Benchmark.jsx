@@ -99,6 +99,7 @@ export default function Benchmark() {
             >
               <option value="chroma">ChromaDB</option>
               <option value="numpy">NumPy Fallback</option>
+              <option value="tfidf">TF-IDF (Lightweight Cloud)</option>
             </select>
           </div>
           <div className="benchmark-control-group">

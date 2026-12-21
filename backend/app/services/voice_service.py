@@ -1,8 +1,6 @@
 import logging
 import asyncio
 import io
-from edge_tts import Communicate
-from faster_whisper import WhisperModel
 import tempfile
 import os
 
@@ -26,6 +24,7 @@ class VoiceService:
 
     def _load_stt_model(self):
         if self.stt_model is None:
+            from faster_whisper import WhisperModel
             logger.info(f"Loading faster-whisper model ({self.model_size})...")
             # Using compute_type="int8" is safer across CPUs and older GPUs.
             self.stt_model = WhisperModel(self.model_size, device="cpu", compute_type="int8")

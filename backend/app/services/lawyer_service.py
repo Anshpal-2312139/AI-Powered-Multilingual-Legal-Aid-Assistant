@@ -1,7 +1,7 @@
 import logging
 import json
 from app.api.schemas.lawyer_questions import LawyerQuestionsRequest, LawyerQuestionsResponse, LawyerQuestionGroup
-from app.services.llm_service import _call_ollama
+from app.services.llm_service import call_llm
 from app.repositories import extraction_store
 from app.services.translation_service import translator_service
 
@@ -50,7 +50,7 @@ class LawyerService:
         )
 
         try:
-            response_json = _call_ollama(prompt, system=system_prompt, require_json=True)
+            response_json = call_llm(prompt, system=system_prompt, require_json=True)
             data = json.loads(response_json)
             
             # Translate if requested

@@ -15,7 +15,7 @@ def get_latest_benchmark():
 
 @router.post("/run")
 def execute_benchmark(
-    backend: str = Query("chroma", pattern="^(chroma|numpy)$"),
+    backend: str = Query("chroma", pattern="^(chroma|numpy|tfidf)$"),
     top_k: int = Query(3, ge=1, le=10),
 ):
     """Run the curated Legal RAG benchmark comparing baseline vs iterative correction."""

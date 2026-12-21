@@ -48,6 +48,8 @@ def get_retriever(
         return _try_chroma(collection) or _try_numpy(corpus_data)
     elif backend == "numpy":
         return _try_numpy(corpus_data) or _try_chroma(collection)
+    elif backend == "tfidf":
+        return _try_tfidf()
     else:
         logger.warning("Unknown backend '%s', defaulting to 'chroma'.", backend)
         return _try_chroma(collection) or _try_numpy(corpus_data)
@@ -78,4 +80,17 @@ def _try_numpy(corpus_data: Optional[dict] = None) -> Optional[BaseRetriever]:
         logger.info("Factory: NumpyRetriever also empty — corpus not ingested.")
     except Exception as exc:
         logger.warning("Factory: NumpyRetriever unavailable — %s", exc)
+    return None
+
+
+def _try_tfidf() -> Optional[BaseRetriever]:
+    try:
+        from app.services.retrieval.tfidf import TfidfRetriever  # noqa: PLC0415
+        r = TfidfRetriever()
+        if r.is_available():
+            logger.debug("Factory: using TfidfRetriever (lightweight fallback)")
+            return r
+        logger.info("Factory: TfidfRetriever empty — corpus file missing.")
+    except Exception as exc:
+        logger.warning("Factory: TfidfRetriever unavailable — %s", exc)
     return None
